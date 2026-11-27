@@ -1,10 +1,12 @@
-import os
 import fitz
-import pytest
 from app.services.pdf_parser import PDFParser
 from app.services.chunker import SemanticChunker
 
-def create_sample_academic_pdf(filepath: str):
+
+def create_sample_academic_pdf(
+    filepath: str,
+    title: str = "Deep Learning for Plant Disease Detection",
+):
     """
     Creates a sample 2-column academic PDF with Title, Abstract, and Sections.
     """
@@ -12,11 +14,15 @@ def create_sample_academic_pdf(filepath: str):
     page = doc.new_page(width=612, height=792)  # Standard Letter size
 
     # Title (large font, centered top)
-    page.insert_text((72, 70), "Deep Learning for Plant Disease Detection", fontsize=18)
+    page.insert_text((72, 70), title, fontsize=18)
     page.insert_text((72, 95), "Authors: Nguyen Van A, Tran Thi B", fontsize=11)
 
     # Abstract (full width)
-    page.insert_text((72, 130), "Abstract - This paper presents an automated approach to crop disease identification using deep neural networks. We achieve 97.5% accuracy.", fontsize=10)
+    page.insert_text(
+        (72, 130),
+        "Abstract - This paper presents an automated approach to crop disease identification using deep neural networks. We achieve 97.5% accuracy.",
+        fontsize=10,
+    )
 
     # Column 1 (Left: x in [72, 280])
     col1_text = (
@@ -46,6 +52,7 @@ def create_sample_academic_pdf(filepath: str):
     doc.save(filepath)
     doc.close()
 
+
 def test_pdf_parser_and_chunker(tmp_path):
     pdf_path = str(tmp_path / "sample_paper.pdf")
     create_sample_academic_pdf(pdf_path)
@@ -67,3 +74,4 @@ def test_pdf_parser_and_chunker(tmp_path):
     assert chunks[0]["paper_id"] == "test-paper-001"
     assert "section" in chunks[0]
     assert chunks[0]["token_count"] > 0
+    assert all(len(c["text"].split()) <= 50 for c in chunks)

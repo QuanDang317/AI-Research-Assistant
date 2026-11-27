@@ -1,7 +1,25 @@
-from fastapi import APIRouter
-from app.schemas.chat import SearchRequest, SearchResponse, SearchResultChunk
-from app.services.retriever import HybridRetriever
+import logging
+from fastapi import APIRouter, Depends, HTTPException
+from app.api.deps import get_current_user
+from app.models.user import User
+from app.schemas.chat import (
+    SearchRequest,
+    SearchResponse,
+    SearchResultChunk,
+    build_retriever_filters,
+)
 from app.services.query_processor import QueryProcessor
+
+try:
+    from app.services.retriever import HybridRetriever, RetrievalError
+except ImportError:
+    from app.services.retriever import HybridRetriever
+
+    class RetrievalError(Exception):
+        pass
+
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1/search", tags=["search"])
 
@@ -10,54 +28,51 @@ query_processor = QueryProcessor(retriever=retriever)
 
 
 @router.post("", response_model=SearchResponse)
-def search_papers(request: SearchRequest):
+def search_papers(
+    request: SearchRequest,
+    current_user: User = Depends(get_current_user),
+):
     """
     Search indexed research papers using Hybrid Search (Dense + Sparse BM25),
     Reciprocal Rank Fusion (RRF), and Cross-Encoder Reranking.
     """
-    filters_dict = {}
-    if request.filters:
-        if request.filters.year_min is not None:
-            filters_dict["year_min"] = request.filters.year_min
-        if request.filters.year_max is not None:
-            filters_dict["year_max"] = request.filters.year_max
-        if request.filters.fields:
-            filters_dict["field"] = request.filters.fields[0]
+    filters_dict = build_retriever_filters(request.filters, request.paper_ids) or {}
+    filters_dict["owner_id"] = current_user.id
 
-    if request.paper_ids:
-        filters_dict["paper_ids"] = request.paper_ids
-
-    if request.use_multi_query:
-        chunks = query_processor.multi_query_retrieve(
-            query=request.query,
-            filters=filters_dict if filters_dict else None,
-            limit=request.limit
-        )
-    else:
-        chunks = retriever.retrieve(
-            query=request.query,
-            filters=filters_dict if filters_dict else None,
-            limit=request.limit,
-            apply_rerank=True
-        )
-
-    results = []
-    for c in chunks:
-        results.append(
-            SearchResultChunk(
-                id=c["id"],
-                paper_id=c.get("paper_id") or "",
-                paper_title=c.get("paper_title") or "Unknown Paper",
-                section=c.get("section"),
-                page_start=c.get("page_start"),
-                page_end=c.get("page_end"),
-                text=c.get("text") or "",
-                score=c.get("rerank_score") or c.get("rrf_score")
+    try:
+        if request.use_multi_query:
+            chunks = query_processor.multi_query_retrieve(
+                query=request.query,
+                filters=filters_dict,
+                limit=request.limit,
             )
+        else:
+            chunks = retriever.retrieve(
+                query=request.query,
+                filters=filters_dict,
+                limit=request.limit,
+                apply_rerank=True,
+            )
+    except RetrievalError as exc:
+        logger.error("Retrieval failure during search: %s", exc)
+        raise HTTPException(status_code=503, detail="Search index temporarily unavailable")
+
+    results = [
+        SearchResultChunk(
+            id=c["id"],
+            paper_id=c.get("paper_id") or "",
+            paper_title=c.get("paper_title") or "Unknown Paper",
+            section=c.get("section"),
+            page_start=c.get("page_start"),
+            page_end=c.get("page_end"),
+            text=c.get("text") or "",
+            score=c["rerank_score"] if c.get("rerank_score") is not None else c.get("rrf_score"),
         )
+        for c in chunks
+    ]
 
     return SearchResponse(
         query=request.query,
         total_results=len(results),
-        results=results
+        results=results,
     )

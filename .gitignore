@@ -33,3 +33,8 @@ data/qdrant_test/
 data/qdrant_local/
 
 backend/data/
+data/.dev_jwt_secret
+data/sample_cache/
+data/research.db
+data/research.db-wal
+data/research.db-shm

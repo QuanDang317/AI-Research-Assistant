@@ -2,7 +2,7 @@ import re
 import logging
 from typing import List, Dict, Any, Optional
 from app.config import settings
-from app.services.retriever import HybridRetriever
+from app.services.retriever import HybridRetriever, RetrievalError
 
 logger = logging.getLogger(__name__)
 
@@ -44,11 +44,17 @@ class QueryProcessor:
                     f"Return ONLY the search queries, one per line. Do not include numbering or bullet points.\n\n"
                     f"Question: {query}"
                 )
-                response = self.gemini_client.models.generate_content(
-                    model="gemini-2.5-flash",
-                    contents=prompt
+                from app.services.gemini_helper import create_interaction_with_fallback
+
+                interaction, _ = create_interaction_with_fallback(
+                    self.gemini_client,
+                    primary_model=settings.GEMINI_MODEL,
+                    input=prompt,
+                    store=False,
+                    timeout=settings.GEMINI_TIMEOUT_SECONDS,
                 )
-                lines = [line.strip() for line in response.text.strip().split("\n") if line.strip()]
+                raw_text = (interaction.output_text or "").strip()
+                lines = [line.strip() for line in raw_text.split("\n") if line.strip()]
                 for l in lines:
                     # Clean numbering like "1. ", "- "
                     cleaned = re.sub(r"^[\d\.\-\*\s]+", "", l).strip()
@@ -83,22 +89,34 @@ class QueryProcessor:
         logger.info(f"Expanded queries: {expanded_queries}")
 
         aggregated_candidates: Dict[str, Dict[str, Any]] = {}
+        succeeded_queries = 0
+        last_retrieval_error: Optional[RetrievalError] = None
 
         for q in expanded_queries:
-            chunks = self.retriever.retrieve(
-                query=q,
-                filters=filters,
-                limit=candidates_k,
-                candidates_k=candidates_k,
-                apply_rerank=False
-            )
+            try:
+                chunks = self.retriever.retrieve(
+                    query=q,
+                    filters=filters,
+                    limit=candidates_k,
+                    candidates_k=candidates_k,
+                    apply_rerank=False
+                )
+                succeeded_queries += 1
+            except RetrievalError as e:
+                last_retrieval_error = e
+                logger.warning(f"Retrieval failed for expanded query '{q}': {e}")
+                continue
+
             for chunk in chunks:
                 cid = chunk["id"]
                 if cid not in aggregated_candidates:
-                    aggregated_candidates[cid] = chunk
+                    aggregated_candidates[cid] = dict(chunk)
                 else:
                     # Boost RRF score for chunks found by multiple query formulations
                     aggregated_candidates[cid]["rrf_score"] += chunk.get("rrf_score", 0.0)
+
+        if succeeded_queries == 0 and last_retrieval_error is not None:
+            raise last_retrieval_error
 
         merged_list = list(aggregated_candidates.values())
         if not merged_list:

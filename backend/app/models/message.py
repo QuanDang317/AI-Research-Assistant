@@ -1,10 +1,11 @@
 import uuid
 from datetime import datetime, timezone
 from sqlalchemy import Column, String, Text, DateTime, JSON, ForeignKey
+from sqlalchemy.orm import relationship
 from app.db.session import Base
 
 
-def utcnow():
+def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
@@ -18,3 +19,5 @@ class Message(Base):
     citations = Column(JSON, default=list, nullable=True)  # List of citation objects
     chunks_used = Column(JSON, default=list, nullable=True)  # List of chunk UUIDs
     created_at = Column(DateTime, default=utcnow)
+
+    conversation = relationship("Conversation", back_populates="messages")

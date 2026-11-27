@@ -11,11 +11,15 @@ from qdrant_client.models import (
     SparseVector
 )
 from app.config import settings
-from app.db.qdrant import get_qdrant_client
+from app.db.qdrant import get_qdrant_client, wait_for_rehydration
 from app.services.embedder import Embedder
 from app.services.reranker import Reranker
 
 logger = logging.getLogger(__name__)
+
+
+class RetrievalError(RuntimeError):
+    """Raised when both dense and sparse Qdrant retrieval queries fail."""
 
 
 class HybridRetriever:
@@ -29,21 +33,33 @@ class HybridRetriever:
         client: Optional[QdrantClient] = None,
         embedder: Optional[Embedder] = None,
         reranker: Optional[Reranker] = None,
-        rrf_k: int = 60
+        rrf_k: int = 60,
+        collection_name: Optional[str] = None,
     ):
         self.client = client or get_qdrant_client()
         self.embedder = embedder or Embedder()
         self.reranker = reranker or Reranker()
         self.rrf_k = rrf_k
+        self.collection_name = collection_name or settings.QDRANT_COLLECTION_NAME
 
     def build_filter(self, filter_params: Optional[Dict[str, Any]]) -> Optional[Filter]:
         """
         Builds Qdrant Filter object from dictionary criteria.
+        Supports owner_id, paper_ids, year_min/year_max, fields/field, and authors.
         """
         if not filter_params:
             return None
 
         conditions = []
+
+        # Filter by Owner ID (multi-tenant isolation)
+        if filter_params.get("owner_id"):
+            conditions.append(
+                FieldCondition(
+                    key="owner_id",
+                    match=MatchValue(value=str(filter_params["owner_id"])),
+                )
+            )
 
         # Filter by specific paper IDs
         if filter_params.get("paper_ids"):
@@ -73,11 +89,32 @@ class HybridRetriever:
                 FieldCondition(key="year", range=Range(**range_args))
             )
 
-        # Filter by Research Field
-        if filter_params.get("field"):
-            conditions.append(
-                FieldCondition(key="field", match=MatchValue(value=filter_params["field"]))
-            )
+        # Filter by Research Fields (supports 'fields' list or single 'field')
+        fields_val = filter_params.get("fields") or filter_params.get("field")
+        if fields_val:
+            if isinstance(fields_val, list):
+                if len(fields_val) == 1:
+                    conditions.append(
+                        FieldCondition(key="field", match=MatchValue(value=fields_val[0]))
+                    )
+                elif len(fields_val) > 1:
+                    conditions.append(
+                        FieldCondition(key="field", match=MatchAny(any=fields_val))
+                    )
+            elif isinstance(fields_val, str):
+                conditions.append(
+                    FieldCondition(key="field", match=MatchValue(value=fields_val))
+                )
+
+        # Filter by Authors
+        authors_val = filter_params.get("authors")
+        if authors_val:
+            author_list = authors_val if isinstance(authors_val, list) else [authors_val]
+            author_list = [a for a in author_list if a]
+            if author_list:
+                conditions.append(
+                    FieldCondition(key="authors", match=MatchAny(any=author_list))
+                )
 
         return Filter(must=conditions) if conditions else None
 
@@ -97,7 +134,8 @@ class HybridRetriever:
         4. Reciprocal Rank Fusion (RRF) to merge candidate lists
         5. Cross-Encoder Reranking to select Top-K most relevant chunks
         """
-        collection_name = settings.QDRANT_COLLECTION_NAME
+        wait_for_rehydration(timeout=15.0)
+        collection_name = self.collection_name
         query_filter = self.build_filter(filters)
 
         # 1. Embed query
@@ -107,6 +145,8 @@ class HybridRetriever:
 
         dense_points = []
         sparse_points = []
+        failed_branches = 0
+        succeeded_branches = 0
 
         # 2. Dense Search
         if dense_vec:
@@ -119,7 +159,9 @@ class HybridRetriever:
                     limit=candidates_k
                 )
                 dense_points = getattr(res, "points", [])
+                succeeded_branches += 1
             except Exception as e:
+                failed_branches += 1
                 logger.warning(f"Dense search encountered error: {e}")
 
         # 3. Sparse Search
@@ -136,8 +178,13 @@ class HybridRetriever:
                     limit=candidates_k
                 )
                 sparse_points = getattr(res, "points", [])
+                succeeded_branches += 1
             except Exception as e:
+                failed_branches += 1
                 logger.warning(f"Sparse search encountered error: {e}")
+
+        if failed_branches > 0 and succeeded_branches == 0:
+            raise RetrievalError("All attempted Qdrant retrieval queries failed")
 
         # 4. Reciprocal Rank Fusion (RRF)
         rrf_scores = defaultdict(float)
@@ -160,10 +207,12 @@ class HybridRetriever:
             payload = pt.payload or {}
             candidates.append({
                 "id": str(pt.id),
+                "owner_id": payload.get("owner_id"),
                 "paper_id": payload.get("paper_id"),
                 "paper_title": payload.get("paper_title"),
                 "authors": payload.get("authors", []),
                 "year": payload.get("year"),
+                "field": payload.get("field"),
                 "section": payload.get("section"),
                 "page_start": payload.get("page_start"),
                 "page_end": payload.get("page_end"),

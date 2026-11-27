@@ -1,6 +1,6 @@
-from pydantic import BaseModel, ConfigDict
-from typing import List, Optional
 from datetime import datetime
+from typing import List, Optional
+from pydantic import BaseModel, ConfigDict
 
 
 class PaperBase(BaseModel):
@@ -20,7 +20,6 @@ class PaperCreate(PaperBase):
 
 class PaperResponse(PaperBase):
     id: str
-    file_path: str
     total_pages: int
     status: str
     created_at: datetime

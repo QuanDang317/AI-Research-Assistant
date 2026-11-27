@@ -11,13 +11,34 @@ class RAGEvaluator:
     @staticmethod
     def recall_at_k(ground_truth_ids: List[str], retrieved_ids: List[str], k: int = 5) -> float:
         """
-        Recall@K = |Retrieved relevant docs in top-K| / |Total relevant docs|
+        Recall@K = |Retrieved relevant docs in top-K| / |Total relevant docs|.
+        Returns 0.0 when ground_truth_ids is empty or k <= 0.
         """
-        if not ground_truth_ids:
-            return 1.0
+        if not ground_truth_ids or k <= 0:
+            return 0.0
         top_k = set(retrieved_ids[:k])
         relevant = set(ground_truth_ids)
         return len(top_k.intersection(relevant)) / float(len(relevant))
+
+    @staticmethod
+    def hit_rate_at_k(ground_truth_ids: List[str], retrieved_ids: List[str], k: int = 5) -> float:
+        """
+        Hit Rate@K = 1.0 if at least one ground-truth ID appears in retrieved_ids[:k], else 0.0.
+        Returns 0.0 when ground_truth_ids is empty or k <= 0.
+        """
+        if not ground_truth_ids or k <= 0:
+            return 0.0
+        top_k = set(retrieved_ids[:k])
+        relevant = set(ground_truth_ids)
+        return 1.0 if top_k.intersection(relevant) else 0.0
+
+    @staticmethod
+    def abstention_accuracy(expected_abstain: bool, did_abstain: bool) -> float:
+        """
+        Evaluates unanswerable-query abstention separately from retrieval Recall@K.
+        Returns 1.0 if abstention behavior matches expectation, else 0.0.
+        """
+        return 1.0 if bool(expected_abstain) == bool(did_abstain) else 0.0
 
     @staticmethod
     def precision_at_k(ground_truth_ids: List[str], retrieved_ids: List[str], k: int = 5) -> float:

@@ -1,10 +1,11 @@
 import uuid
 from datetime import datetime, timezone
 from sqlalchemy import Column, String, Integer, Text, DateTime, ForeignKey
+from sqlalchemy.orm import relationship
 from app.db.session import Base
 
 
-def utcnow():
+def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
@@ -21,3 +22,5 @@ class Chunk(Base):
     token_count = Column(Integer, default=0)
     qdrant_id = Column(String(36), nullable=True, index=True)
     created_at = Column(DateTime, default=utcnow)
+
+    paper = relationship("Paper", back_populates="chunks")
