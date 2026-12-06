@@ -65,7 +65,14 @@ jobs:
       - name: Run pytest suite
         env:
           PYTHONPATH: backend
-        run: pytest backend/tests/ -v
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+        run: pytest backend/tests/ -v -m "not real_models"
+
+      - name: Validate Docker Compose configuration
+        env:
+          JWT_SECRET_KEY: ci-dummy-jwt-secret-key-at-least-32-chars
+        run: docker compose config --quiet
 
   frontend-security-check:
     runs-on: ubuntu-latest
@@ -111,7 +118,15 @@ jobs:
               print('Found disallowed insertAdjacentHTML call in frontend/index.html', file=sys.stderr)
               sys.exit(1)
 
-          # 3. Extract inline <script> blocks and run node --check
+          # 3. Verify 0 unpinned @latest or bare cdn.tailwindcss.com CDN URLs
+          if '@latest' in html:
+              print('Found disallowed unpinned @latest CDN URL in frontend/index.html', file=sys.stderr)
+              sys.exit(1)
+          if re.search(r'https?://cdn\.tailwindcss\.com/?["\']', html):
+              print('Found disallowed bare cdn.tailwindcss.com CDN URL in frontend/index.html', file=sys.stderr)
+              sys.exit(1)
+
+          # 4. Extract inline <script> blocks and run node --check
           script_pattern = re.compile(r'<script\b([^>]*)>(.*?)</script>', re.IGNORECASE | re.DOTALL)
           checked = 0
           with tempfile.TemporaryDirectory() as tmpdir:

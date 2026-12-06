@@ -1,12 +1,13 @@
 import logging
 import os
 import re
+import socket
 from typing import Any, Dict
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.engine.url import make_url
 from sqlalchemy.orm import declarative_base, sessionmaker
-from app.config import PROJECT_ROOT, settings
+from app.config import PROJECT_ROOT, normalize_database_url, settings
 
 logger = logging.getLogger(__name__)
 
@@ -55,21 +56,40 @@ def enable_sqlite_foreign_keys(target_engine: Engine) -> None:
 def get_engine() -> Engine:
     """Create the primary SQLAlchemy engine or fall back to SQLite when permitted."""
     global _db_is_fallback
-    redacted_url = _redact_database_url(settings.DATABASE_URL)
+    db_url = normalize_database_url(settings.DATABASE_URL)
+    redacted_url = _redact_database_url(db_url)
 
     try:
-        connect_args = (
-            {"check_same_thread": False}
-            if settings.DATABASE_URL.lower().startswith("sqlite")
-            else {}
-        )
-        eng = create_engine(
-            settings.DATABASE_URL,
-            pool_pre_ping=True,
-            connect_args=connect_args,
-        )
-        if eng.dialect.name == "sqlite":
+        is_sqlite = db_url.lower().startswith("sqlite")
+        is_postgres = db_url.lower().startswith("postgresql")
+
+        if is_postgres and settings.local_fallback_enabled:
+            parsed = make_url(db_url)
+            if parsed.host:
+                with socket.create_connection((parsed.host, parsed.port or 5432), timeout=0.25):
+                    pass
+
+        if is_sqlite:
+            eng = create_engine(
+                db_url,
+                pool_pre_ping=True,
+                connect_args={"check_same_thread": False},
+            )
             enable_sqlite_foreign_keys(eng)
+        elif is_postgres:
+            eng = create_engine(
+                db_url,
+                pool_pre_ping=True,
+                pool_size=settings.DB_POOL_SIZE,
+                max_overflow=settings.DB_MAX_OVERFLOW,
+                pool_recycle=settings.DB_POOL_RECYCLE,
+            )
+        else:
+            eng = create_engine(
+                db_url,
+                pool_pre_ping=True,
+            )
+
         with eng.connect():
             pass
         _db_is_fallback = False

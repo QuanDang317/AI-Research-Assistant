@@ -1,8 +1,14 @@
+from __future__ import annotations
+
 import logging
+import os
 import threading
-from typing import List, Dict, Any, Optional
-from sentence_transformers import CrossEncoder
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
+
 from app.config import settings
+
+if TYPE_CHECKING:
+    from sentence_transformers import CrossEncoder
 
 logger = logging.getLogger(__name__)
 
@@ -37,28 +43,62 @@ class Reranker:
             self._model_lock = threading.RLock()
             self._initialized = True
 
+    @classmethod
+    def reset_instance(cls) -> None:
+        """Reset the singleton instance so callers or tests can switch models cleanly."""
+        with cls._class_lock:
+            cls._instance = None
+
     @property
     def model(self) -> CrossEncoder:
         if self._model is None:
             with self._model_lock:
                 if self._model is None:
-                    logger.info(f"Loading CrossEncoder model: {self.model_name}")
-                    try:
-                        self._model = CrossEncoder(self.model_name, local_files_only=True)
-                    except Exception as exc:
-                        logger.info(
-                            "Local CrossEncoder cache unavailable for %s (%s); loading from hub.",
-                            self.model_name,
-                            exc,
-                        )
-                        self._model = CrossEncoder(self.model_name)
+                    from sentence_transformers import CrossEncoder
+
+                    logger.info("Loading CrossEncoder model: %s", self.model_name)
+                    persistent_dir = settings.resolved_model_cache_dir
+                    cache_candidates: List[Optional[str]] = []
+                    if os.path.isdir(persistent_dir):
+                        cache_candidates.append(persistent_dir)
+                    cache_candidates.append(None)
+
+                    last_exc: Optional[Exception] = None
+                    for cache_folder in cache_candidates:
+                        try:
+                            kwargs: Dict[str, Any] = {"local_files_only": True}
+                            if cache_folder is not None:
+                                kwargs["cache_folder"] = cache_folder
+                            self._model = CrossEncoder(self.model_name, **kwargs)
+                            logger.info(
+                                "Loaded CrossEncoder '%s' from local cache (%s).",
+                                self.model_name,
+                                cache_folder or "default HuggingFace cache",
+                            )
+                            return self._model
+                        except Exception as exc:
+                            last_exc = exc
+
+                    if settings.is_offline_mode:
+                        raise RuntimeError(
+                            f"Offline mode active and CrossEncoder model '{self.model_name}' "
+                            f"not found in local cache (checked default HF cache and '{persistent_dir}')."
+                        ) from last_exc
+
+                    os.makedirs(persistent_dir, exist_ok=True)
+                    logger.info(
+                        "Local CrossEncoder cache unavailable for '%s'; downloading into %s.",
+                        self.model_name,
+                        persistent_dir,
+                    )
+                    self._model = CrossEncoder(self.model_name, cache_folder=persistent_dir)
         return self._model
 
     def rerank(
         self,
         query: str,
         candidates: List[Dict[str, Any]],
-        top_k: int = 5
+        top_k: int = 5,
     ) -> List[Dict[str, Any]]:
         """
         Reranks a list of candidate chunk dicts against a query using CrossEncoder.
@@ -84,7 +124,7 @@ class Reranker:
             ranked_results.sort(key=lambda x: x["rerank_score"], reverse=True)
             return ranked_results[:top_k]
         except Exception as e:
-            logger.warning(f"Reranker failed with error: {e}. Falling back to original candidate order.")
+            logger.warning("Reranker failed with error: %s. Falling back to original candidate order.", e)
             fallback_results: List[Dict[str, Any]] = []
             for candidate in candidates[:top_k]:
                 cand_copy = dict(candidate)

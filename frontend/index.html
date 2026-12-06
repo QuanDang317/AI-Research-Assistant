@@ -8,8 +8,8 @@
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2318181b'/><path d='M9 10h14M9 16h10M9 22h6' stroke='%23fafafa' stroke-width='2.2' stroke-linecap='round'/><circle cx='22' cy='21' r='3' fill='none' stroke='%23a1a1aa' stroke-width='2'/></svg>"
     />
-    <!-- Tailwind CSS & Lucide Icons -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind CSS & Lucide Icons (pinned versions) -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script>
       tailwind.config = {
         darkMode: "class",
@@ -40,7 +40,7 @@
         },
       };
     </script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
     <!-- Pinned Markdown parser (marked), HTML sanitizer (DOMPurify), & PDF.js -->
     <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
@@ -351,37 +351,53 @@
     >
       <!-- Brand Header -->
       <div
-        class="h-14 px-4 border-b border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between"
+        class="h-14 px-3.5 border-b border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between gap-2"
       >
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2 min-w-0">
           <div
-            class="w-7 h-7 rounded-md bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center text-white dark:text-zinc-900 font-mono text-xs font-semibold tracking-tighter"
+            class="w-7 h-7 rounded-md bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center text-white dark:text-zinc-900 font-mono text-xs font-semibold tracking-tighter flex-shrink-0"
           >
             CR
           </div>
-          <div class="flex items-baseline gap-1.5">
+          <div class="flex items-baseline gap-1.5 min-w-0 overflow-hidden">
             <h1
-              class="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100"
+              class="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 truncate"
             >
               Corpus
             </h1>
             <span
-              class="font-mono text-[11.5px] px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
+              class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 flex-shrink-0 hidden sm:inline"
             >
               v2.4
             </span>
           </div>
         </div>
 
-        <!-- Theme Toggle Button -->
-        <button
-          type="button"
-          id="theme-toggle-btn"
-          class="w-7 h-7 rounded-md border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/60 text-zinc-500 dark:text-zinc-400 transition flex items-center justify-center"
-          title="Chuyển đổi giao diện Sáng / Tối"
-        >
-          <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
-        </button>
+        <div class="flex items-center gap-1 flex-shrink-0">
+          <!-- Language Toggle Button (EN / VI) -->
+          <button
+            type="button"
+            id="lang-toggle-btn"
+            class="h-7 px-2 rounded-md border border-zinc-200/80 dark:border-zinc-700/80 hover:border-zinc-300 dark:hover:border-zinc-600 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/60 text-zinc-600 dark:text-zinc-300 font-mono text-[11px] font-semibold transition flex items-center justify-center"
+            data-i18n-title="nav.lang_toggle_title"
+            data-i18n-aria-label="nav.lang_toggle_title"
+            title="Chuyển ngôn ngữ (EN / VI)"
+          >
+            VI
+          </button>
+
+          <!-- Theme Toggle Button -->
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="w-7 h-7 rounded-md border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/60 text-zinc-500 dark:text-zinc-400 transition flex items-center justify-center"
+            data-i18n-title="nav.theme_toggle_title"
+            data-i18n-aria-label="nav.theme_toggle_title"
+            title="Chuyển đổi giao diện Sáng / Tối"
+          >
+            <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Navigation Tabs -->
@@ -390,6 +406,7 @@
       >
         <div
           class="px-2 py-1 text-[11.5px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
+          data-i18n="nav.workspace"
         >
           Workspace
         </div>
@@ -398,12 +415,12 @@
           id="tab-btn-chat"
           class="w-full flex items-center justify-between px-2.5 py-2 text-xs font-medium rounded-md bg-white dark:bg-zinc-800/90 text-zinc-900 dark:text-zinc-100 shadow-sm ring-1 ring-zinc-200/80 dark:ring-zinc-700/70 transition"
         >
-          <span class="flex items-center gap-2">
+          <span class="flex items-center gap-2 min-w-0">
             <i
               data-lucide="terminal"
-              class="w-4 h-4 text-zinc-500 dark:text-zinc-400"
+              class="w-4 h-4 text-zinc-500 dark:text-zinc-400 flex-shrink-0"
             ></i>
-            Truy vấn & Tổng hợp
+            <span class="truncate" data-i18n="nav.chat">Truy vấn &amp; Tổng hợp</span>
           </span>
           <kbd class="font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500"
             >1</kbd
@@ -414,12 +431,12 @@
           id="tab-btn-papers"
           class="w-full flex items-center justify-between px-2.5 py-2 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/40 rounded-md transition"
         >
-          <span class="flex items-center gap-2">
+          <span class="flex items-center gap-2 min-w-0">
             <i
               data-lucide="library"
-              class="w-4 h-4 text-zinc-400 dark:text-zinc-500"
+              class="w-4 h-4 text-zinc-400 dark:text-zinc-500 flex-shrink-0"
             ></i>
-            Kho Tài liệu (PDF)
+            <span class="truncate" data-i18n="nav.papers">Kho Tài liệu (PDF)</span>
           </span>
           <kbd class="font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500"
             >2</kbd
@@ -430,12 +447,12 @@
           id="tab-btn-compare"
           class="w-full flex items-center justify-between px-2.5 py-2 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/40 rounded-md transition"
         >
-          <span class="flex items-center gap-2">
+          <span class="flex items-center gap-2 min-w-0">
             <i
               data-lucide="table-2"
-              class="w-4 h-4 text-zinc-400 dark:text-zinc-500"
+              class="w-4 h-4 text-zinc-400 dark:text-zinc-500 flex-shrink-0"
             ></i>
-            Ma trận Đối chiếu
+            <span class="truncate" data-i18n="nav.compare">Ma trận Đối chiếu</span>
           </span>
           <kbd class="font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500"
             >3</kbd
@@ -447,6 +464,7 @@
       <div class="px-4 pt-3.5 pb-1.5 flex items-center justify-between">
         <span
           class="text-[11.5px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-wider"
+          data-i18n="nav.sessions"
         >
           Phiên làm việc
         </span>
@@ -454,6 +472,7 @@
           type="button"
           id="new-conv-btn"
           class="p-1 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 rounded text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition flex items-center gap-1 text-[14px]"
+          data-i18n-title="conv.new"
           title="Phiên nghiên cứu mới"
         >
           <i data-lucide="plus" class="w-4 h-4"></i>
@@ -466,6 +485,7 @@
       >
         <div
           class="px-2 py-6 text-center text-zinc-400 dark:text-zinc-600 text-xs"
+          data-i18n="conv.empty"
         >
           Chưa có lịch sử phiên
         </div>
@@ -503,10 +523,11 @@
             type="button"
             id="logout-btn"
             class="px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-mono text-[11px] transition flex items-center gap-1 flex-shrink-0"
+            data-i18n-title="auth.logout_title"
             title="Đăng xuất phiên hiện tại"
           >
             <i data-lucide="log-out" class="w-3 h-3"></i>
-            <span>Thoát</span>
+            <span data-i18n="auth.logout">Thoát</span>
           </button>
         </div>
         <button
@@ -515,7 +536,7 @@
           class="w-full px-2 py-1 rounded border border-zinc-200/80 dark:border-zinc-800 hover:border-rose-400/50 hover:bg-rose-500/5 text-zinc-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 font-mono text-[11px] transition flex items-center justify-center gap-1.5"
         >
           <i data-lucide="shield-off" class="w-3 h-3"></i>
-          <span>Đăng xuất tất cả thiết bị</span>
+          <span data-i18n="auth.logout_all">Đăng xuất tất cả thiết bị</span>
         </button>
       </div>
 
@@ -527,7 +548,9 @@
           <span
             class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"
           ></span>
-          <span class="truncate">Trợ lý Nghiên cứu AI</span>
+          <span class="truncate" data-i18n="nav.assistant_footer"
+            >Trợ lý Nghiên cứu AI</span
+          >
         </div>
       </div>
     </aside>
@@ -538,6 +561,8 @@
       class="resize-handle-x bg-transparent hover:bg-zinc-200/40 dark:hover:bg-zinc-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 dark:focus-visible:ring-zinc-400"
       role="separator"
       aria-orientation="vertical"
+      data-i18n-aria-label="resize.sidebar"
+      data-i18n-title="resize.sidebar"
       aria-label="Kéo để thay đổi chiều rộng thanh bên (nhấp đúp để đặt lại)"
       aria-valuemin="170"
       aria-valuemax="440"
@@ -559,7 +584,7 @@
         <div class="flex-1 flex flex-col h-full overflow-hidden min-w-0">
           <!-- Chat Header -->
           <header
-            class="h-14 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-surface-50/80 dark:bg-surface-950/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between flex-shrink-0"
+            class="min-h-[3.5rem] border-b border-zinc-200/80 dark:border-zinc-800/80 bg-surface-50/80 dark:bg-surface-950/80 backdrop-blur-md px-3 sm:px-6 py-2 sm:py-0 flex flex-wrap items-center justify-between gap-2 flex-shrink-0"
           >
             <div class="flex items-center gap-2.5 min-w-0">
               <button
@@ -568,6 +593,8 @@
                 data-sidebar-toggle="true"
                 aria-expanded="true"
                 aria-controls="app-sidebar"
+                data-i18n-aria-label="nav.toggle_sidebar"
+                data-i18n-title="nav.toggle_sidebar"
                 aria-label="Thu gọn / Mở rộng thanh bên"
                 title="Thu gọn / Mở rộng thanh bên"
                 class="w-7 h-7 rounded-md border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/60 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition flex items-center justify-center flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 dark:focus-visible:ring-zinc-400"
@@ -577,6 +604,7 @@
               <h2
                 id="current-conv-title"
                 class="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate"
+                data-i18n="conv.new"
               >
                 Phiên nghiên cứu mới
               </h2>
@@ -597,25 +625,28 @@
           <!-- Message History -->
           <div
             id="chat-messages"
-            class="flex-1 overflow-y-auto px-6 py-8 space-y-6"
+            class="flex-1 overflow-y-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-5 sm:space-y-6"
           >
             <!-- Editorial Empty State -->
-            <div class="max-w-2xl mx-auto my-6">
+            <div id="chat-empty-state" class="max-w-2xl mx-auto my-6">
               <div
                 class="border-b border-zinc-200 dark:border-zinc-800/80 pb-5 mb-6"
               >
                 <div
                   class="font-mono text-[12.5px] uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2"
+                  data-i18n="chat.empty_eyebrow"
                 >
                   Scientific Literature Synthesis
                 </div>
                 <h3
                   class="font-serif text-2xl font-normal text-zinc-900 dark:text-zinc-100 tracking-tight mb-2"
+                  data-i18n="chat.empty_title"
                 >
                   Truy vấn và đối chiếu dẫn chứng học thuật
                 </h3>
                 <p
                   class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-xl"
+                  data-i18n="chat.empty_desc"
                 >
                   Hệ thống phân tích cấu trúc PDF hai cột, phân đoạn theo đề mục
                   (Section-aware Chunking) và đối chiếu chéo qua mô hình
@@ -626,6 +657,7 @@
               <div class="space-y-2">
                 <div
                   class="font-mono text-[11.5px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-2"
+                  data-i18n="chat.starters_heading"
                 >
                   Mẫu truy vấn nghiên cứu
                 </div>
@@ -692,6 +724,8 @@
             class="resize-handle-y border-t border-zinc-200/80 dark:border-zinc-800/80 bg-surface-50 dark:bg-surface-950 hover:bg-zinc-200/40 dark:hover:bg-zinc-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 dark:focus-visible:ring-zinc-400"
             role="separator"
             aria-orientation="horizontal"
+            data-i18n-aria-label="resize.chat_input"
+            data-i18n-title="resize.chat_input"
             aria-label="Kéo để thay đổi chiều cao ô nhập câu hỏi"
             aria-valuemin="52"
             aria-valuemax="280"
@@ -703,7 +737,7 @@
           <!-- Chat Input Bar -->
           <div
             id="chat-input-bar"
-            class="px-4 pb-4 pt-2 bg-surface-50 dark:bg-surface-950 flex-shrink-0"
+            class="px-3 sm:px-4 pb-3 sm:pb-4 pt-2 bg-surface-50 dark:bg-surface-950 flex-shrink-0"
           >
             <div class="max-w-3xl mx-auto">
               <form
@@ -714,6 +748,7 @@
                   id="user-input"
                   rows="2"
                   style="height: 64px"
+                  data-i18n-placeholder="chat.input_placeholder"
                   placeholder="Nhập câu hỏi nghiên cứu hoặc yêu cầu trích xuất dữ liệu..."
                   class="w-full py-2.5 px-3.5 pr-28 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 bg-transparent border-none rounded-lg focus:outline-none resize-none leading-relaxed block"
                 ></textarea>
@@ -725,15 +760,17 @@
                     id="send-btn"
                     class="px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-medium transition flex items-center gap-1.5 disabled:opacity-40"
                   >
-                    <span>Truy vấn</span>
+                    <span data-i18n="chat.send_btn">Truy vấn</span>
                     <i data-lucide="corner-down-left" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
               </form>
               <div
-                class="flex items-center justify-between mt-2 px-0.5 font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500"
+                class="flex flex-wrap items-center justify-between gap-2 mt-2 px-0.5 font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500"
               >
-                <span>Trích dẫn xác thực theo nguồn tài liệu</span>
+                <span data-i18n="chat.citation_hint"
+                  >Trích dẫn xác thực theo nguồn tài liệu</span
+                >
                 <span class="flex items-center gap-1">
                   <kbd
                     class="px-1 py-0.5 bg-zinc-200/70 dark:bg-zinc-800/80 rounded"
@@ -756,6 +793,8 @@
           class="resize-handle-x hidden bg-transparent hover:bg-zinc-200/40 dark:hover:bg-zinc-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 dark:focus-visible:ring-zinc-400"
           role="separator"
           aria-orientation="vertical"
+          data-i18n-aria-label="resize.citation"
+          data-i18n-title="resize.citation"
           aria-label="Kéo để thay đổi chiều rộng bảng kiểm chứng nguồn"
           aria-valuemin="220"
           aria-valuemax="640"
@@ -777,12 +816,13 @@
               class="flex items-center gap-2 font-mono text-[12.5px] uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
             >
               <i data-lucide="quote" class="w-4 h-4 text-zinc-400"></i>
-              Kiểm chứng Nguồn
+              <span data-i18n="inspector.title">Kiểm chứng Nguồn</span>
             </div>
             <button
               type="button"
               id="close-citation-panel-btn"
               class="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 p-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+              data-i18n-title="inspector.close"
               title="Đóng bảng kiểm chứng nguồn"
             >
               <i data-lucide="x" class="w-4 h-4"></i>
@@ -800,12 +840,12 @@
       <!-- TAB 2: PAPERS MANAGEMENT & UPLOADER -->
       <section
         id="view-papers"
-        class="flex-1 flex flex-col h-full overflow-y-auto p-8 hidden"
+        class="flex-1 flex flex-col h-full overflow-y-auto p-4 sm:p-8 hidden"
       >
         <div class="max-w-5xl mx-auto w-full space-y-6">
           <!-- Header -->
           <div
-            class="flex items-end justify-between border-b border-zinc-200/80 dark:border-zinc-800/80 pb-4 gap-3"
+            class="flex flex-wrap items-start sm:items-end justify-between border-b border-zinc-200/80 dark:border-zinc-800/80 pb-4 gap-3"
           >
             <div class="flex items-start gap-3">
               <button
@@ -814,6 +854,8 @@
                 data-sidebar-toggle="true"
                 aria-expanded="true"
                 aria-controls="app-sidebar"
+                data-i18n-aria-label="nav.toggle_sidebar"
+                data-i18n-title="nav.toggle_sidebar"
                 aria-label="Thu gọn / Mở rộng thanh bên"
                 title="Thu gọn / Mở rộng thanh bên"
                 class="mt-0.5 w-7 h-7 rounded-md border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-surface-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition flex items-center justify-center flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 dark:focus-visible:ring-zinc-400"
@@ -823,31 +865,36 @@
               <div>
                 <div
                   class="font-mono text-[11.5px] uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-1"
+                  data-i18n="papers.eyebrow"
                 >
                   Quản lý Tài liệu Nghiên cứu
                 </div>
                 <h2
                   class="font-serif text-xl font-normal text-zinc-900 dark:text-zinc-100"
+                  data-i18n="papers.title"
                 >
                   Kho Lưu Trữ Bài Báo Khoa Học
                 </h2>
               </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 id="seed-samples-btn"
                 class="px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-50"
               >
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                <span id="seed-samples-label">Nạp 15 bài mẫu</span>
+                <span id="seed-samples-label" data-i18n="papers.seed_btn"
+                  >Nạp 15 bài mẫu</span
+                >
               </button>
               <button
                 type="button"
                 id="refresh-papers-btn"
                 class="px-2.5 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-surface-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-xs text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5 transition"
               >
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Đồng bộ
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span data-i18n="papers.refresh_btn">Đồng bộ</span>
               </button>
             </div>
           </div>
@@ -855,7 +902,7 @@
           <!-- Drag & Drop Zone -->
           <div
             id="drop-zone"
-            class="border border-dashed border-zinc-300 dark:border-zinc-700 bg-white dark:bg-surface-900/60 hover:border-zinc-500 dark:hover:border-zinc-500 rounded-lg p-7 text-center transition cursor-pointer panel-surface"
+            class="border border-dashed border-zinc-300 dark:border-zinc-700 bg-white dark:bg-surface-900/60 hover:border-zinc-500 dark:hover:border-zinc-500 rounded-lg p-5 sm:p-7 text-center transition cursor-pointer panel-surface"
           >
             <input
               type="file"
@@ -869,14 +916,18 @@
               <i data-lucide="file-up" class="w-4 h-4"></i>
             </div>
             <p class="text-xs font-medium text-zinc-800 dark:text-zinc-200">
-              Kéo thả tài liệu PDF vào đây, hoặc
+              <span data-i18n="papers.drop_prefix"
+                >Kéo thả tài liệu PDF vào đây, hoặc</span
+              >
               <span
                 class="underline underline-offset-4 decoration-zinc-400 hover:decoration-zinc-900 dark:hover:decoration-white"
+                data-i18n="papers.drop_browse"
                 >chọn tệp từ máy</span
               >
             </p>
             <p
               class="text-[12px] text-zinc-400 dark:text-zinc-500 mt-1.5"
+              data-i18n="papers.drop_hint"
             >
               Hỗ trợ PDF học thuật (tối đa 25MB) · Tự động trích xuất nội dung &amp; dẫn chứng
             </p>
@@ -890,8 +941,9 @@
               </div>
               <p
                 class="font-mono text-[12.5px] text-zinc-600 dark:text-zinc-400 mt-1.5"
+                data-i18n="papers.uploading"
               >
-                Đang bóc tách cấu trúc & tạo vector nhúng...
+                Đang bóc tách cấu trúc &amp; tạo vector nhúng...
               </p>
             </div>
           </div>
@@ -908,11 +960,11 @@
                   class="bg-zinc-50/80 dark:bg-surface-950/60 font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500 uppercase tracking-wider border-b border-zinc-200/80 dark:border-zinc-800/80"
                 >
                   <tr>
-                    <th class="py-2.5 px-4 font-medium">Tiêu đề tài liệu</th>
-                    <th class="py-2.5 px-4 font-medium">Tác giả</th>
-                    <th class="py-2.5 px-4 font-medium">Độ dài</th>
-                    <th class="py-2.5 px-4 font-medium">Trạng thái</th>
-                    <th class="py-2.5 px-4 text-right font-medium">Thao tác</th>
+                    <th class="py-2.5 px-4 font-medium" data-i18n="papers.col_title">Tiêu đề tài liệu</th>
+                    <th class="py-2.5 px-4 font-medium" data-i18n="papers.col_authors">Tác giả</th>
+                    <th class="py-2.5 px-4 font-medium" data-i18n="papers.col_length">Độ dài</th>
+                    <th class="py-2.5 px-4 font-medium" data-i18n="papers.col_status">Trạng thái</th>
+                    <th class="py-2.5 px-4 text-right font-medium" data-i18n="papers.col_actions">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody
@@ -930,7 +982,7 @@
       <!-- TAB 3: COMPARISON TABLE VIEW -->
       <section
         id="view-compare"
-        class="flex-1 flex flex-col h-full overflow-y-auto p-8 hidden"
+        class="flex-1 flex flex-col h-full overflow-y-auto p-4 sm:p-8 hidden"
       >
         <div class="max-w-5xl mx-auto w-full space-y-6">
           <div class="border-b border-zinc-200/80 dark:border-zinc-800/80 pb-4 flex items-start gap-3">
@@ -940,6 +992,8 @@
               data-sidebar-toggle="true"
               aria-expanded="true"
               aria-controls="app-sidebar"
+              data-i18n-aria-label="nav.toggle_sidebar"
+              data-i18n-title="nav.toggle_sidebar"
               aria-label="Thu gọn / Mở rộng thanh bên"
               title="Thu gọn / Mở rộng thanh bên"
               class="mt-0.5 w-7 h-7 rounded-md border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-surface-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition flex items-center justify-center flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 dark:focus-visible:ring-zinc-400"
@@ -949,11 +1003,13 @@
             <div>
               <div
                 class="font-mono text-[11.5px] uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-1"
+                data-i18n="compare.eyebrow"
               >
                 Cross-Document Matrix
               </div>
               <h2
                 class="font-serif text-xl font-normal text-zinc-900 dark:text-zinc-100"
+                data-i18n="compare.title"
               >
                 Ma Trận Đối Chiếu Đa Bài Báo
               </h2>
@@ -962,11 +1018,12 @@
 
           <!-- Paper Selection Checklist -->
           <div
-            class="bg-white dark:bg-surface-900 p-5 rounded-lg border border-zinc-200/90 dark:border-zinc-800/90 panel-surface space-y-3"
+            class="bg-white dark:bg-surface-900 p-4 sm:p-5 rounded-lg border border-zinc-200/90 dark:border-zinc-800/90 panel-surface space-y-3"
           >
             <div class="flex items-center justify-between">
               <h3
                 class="font-mono text-[12.5px] text-zinc-500 dark:text-zinc-400 uppercase tracking-wider"
+                data-i18n="compare.select_hint"
               >
                 Chọn tối thiểu 02 tài liệu để trích xuất ma trận
               </h3>
@@ -983,6 +1040,8 @@
               class="resize-handle-y rounded bg-transparent hover:bg-zinc-200/40 dark:hover:bg-zinc-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 dark:focus-visible:ring-zinc-400"
               role="separator"
               aria-orientation="horizontal"
+              data-i18n-aria-label="resize.compare_list"
+              data-i18n-title="resize.compare_list"
               aria-label="Kéo để thay đổi chiều cao danh sách chọn tài liệu"
               aria-valuemin="84"
               aria-valuemax="480"
@@ -996,8 +1055,8 @@
                 id="execute-compare-btn"
                 class="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 font-medium rounded-md text-xs flex items-center gap-2 transition disabled:opacity-50"
               >
-                <i data-lucide="git-compare" class="w-4 h-4"></i> Tổng hợp Bảng
-                Đối chiếu
+                <i data-lucide="git-compare" class="w-4 h-4"></i>
+                <span data-i18n="compare.run_btn">Tổng hợp Bảng Đối chiếu</span>
               </button>
             </div>
           </div>
@@ -1009,7 +1068,10 @@
           >
             <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0 mt-0.5"></i>
             <div class="space-y-0.5">
-              <div class="font-mono text-[11.5px] uppercase tracking-wider font-semibold">
+              <div
+                class="font-mono text-[11.5px] uppercase tracking-wider font-semibold"
+                data-i18n="compare.error_heading"
+              >
                 Không thể đối chiếu tài liệu
               </div>
               <p id="comparison-error-text" class="leading-relaxed"></p>
@@ -1019,14 +1081,14 @@
           <!-- Comparison Result Display -->
           <div
             id="comparison-result"
-            class="bg-white dark:bg-surface-900 p-6 rounded-lg border border-zinc-200/90 dark:border-zinc-800/90 panel-surface hidden space-y-4"
+            class="bg-white dark:bg-surface-900 p-4 sm:p-6 rounded-lg border border-zinc-200/90 dark:border-zinc-800/90 panel-surface hidden space-y-4"
           >
             <div
               class="flex flex-wrap items-center justify-between gap-2 font-mono text-[12.5px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 border-b border-zinc-200/80 dark:border-zinc-800/80 pb-3"
             >
               <div class="flex items-center gap-2">
                 <i data-lucide="layout-grid" class="w-4 h-4"></i>
-                Kết quả tổng hợp thực nghiệm
+                <span data-i18n="compare.result_heading">Kết quả tổng hợp thực nghiệm</span>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button
@@ -1035,7 +1097,7 @@
                   class="px-2.5 py-1 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-surface-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-mono text-[11px] normal-case tracking-normal flex items-center gap-1.5 transition"
                 >
                   <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                  <span>Xuất CSV (Excel)</span>
+                  <span data-i18n="compare.export_csv">Xuất CSV (Excel)</span>
                 </button>
                 <button
                   type="button"
@@ -1043,7 +1105,7 @@
                   class="px-2.5 py-1 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-surface-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-mono text-[11px] normal-case tracking-normal flex items-center gap-1.5 transition"
                 >
                   <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                  <span>Xuất Markdown (.md)</span>
+                  <span data-i18n="compare.export_md">Xuất Markdown (.md)</span>
                 </button>
                 <span
                   id="comparison-mode-pill"
@@ -1074,36 +1136,43 @@
                   <tr>
                     <th
                       class="p-3 border-b border-zinc-200/80 dark:border-zinc-800 font-medium"
+                      data-i18n="compare.col_paper"
                     >
                       Bài báo
                     </th>
                     <th
                       class="p-3 border-b border-zinc-200/80 dark:border-zinc-800 font-medium"
+                      data-i18n="compare.col_evidence_status"
                     >
                       Trạng thái bằng chứng
                     </th>
                     <th
                       class="p-3 border-b border-zinc-200/80 dark:border-zinc-800 font-medium"
+                      data-i18n="compare.col_method"
                     >
                       Phương pháp
                     </th>
                     <th
                       class="p-3 border-b border-zinc-200/80 dark:border-zinc-800 font-medium"
+                      data-i18n="compare.col_dataset"
                     >
                       Dataset
                     </th>
                     <th
                       class="p-3 border-b border-zinc-200/80 dark:border-zinc-800 font-medium"
+                      data-i18n="compare.col_metric"
                     >
                       Metric
                     </th>
                     <th
                       class="p-3 border-b border-zinc-200/80 dark:border-zinc-800 font-medium"
+                      data-i18n="compare.col_result"
                     >
                       Kết quả
                     </th>
                     <th
                       class="p-3 border-b border-zinc-200/80 dark:border-zinc-800 font-medium"
+                      data-i18n="compare.col_citations"
                     >
                       Dẫn chứng
                     </th>
@@ -1133,27 +1202,44 @@
       >
         <!-- Header -->
         <div
-          class="px-6 pt-6 pb-4 border-b border-zinc-200/80 dark:border-zinc-800/80"
+          class="px-4 sm:px-6 pt-5 sm:pt-6 pb-4 border-b border-zinc-200/80 dark:border-zinc-800/80"
         >
-          <div class="flex items-center gap-2.5 mb-2">
-            <div
-              class="w-7 h-7 rounded-md bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center text-white dark:text-zinc-900 font-mono text-xs font-semibold tracking-tighter"
-            >
-              CR
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div
+                class="w-7 h-7 rounded-md bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center text-white dark:text-zinc-900 font-mono text-xs font-semibold tracking-tighter flex-shrink-0"
+              >
+                CR
+              </div>
+              <span
+                class="font-mono text-[11.5px] uppercase tracking-widest text-zinc-500 dark:text-zinc-400 truncate"
+                data-i18n="auth.workspace_badge"
+              >
+                Corpus Multi-User Workspace
+              </span>
             </div>
-            <span
-              class="font-mono text-[11.5px] uppercase tracking-widest text-zinc-500 dark:text-zinc-400"
+            <button
+              type="button"
+              id="auth-lang-toggle-btn"
+              class="h-7 px-2 rounded-md border border-zinc-200/80 dark:border-zinc-700/80 hover:border-zinc-300 dark:hover:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-mono text-[11px] font-semibold transition flex items-center justify-center flex-shrink-0"
+              data-i18n-title="nav.lang_toggle_title"
+              data-i18n-aria-label="nav.lang_toggle_title"
+              title="Chuyển ngôn ngữ (EN / VI)"
             >
-              Corpus Multi-User Workspace
-            </span>
+              VI
+            </button>
           </div>
           <h2
             id="auth-modal-title"
             class="font-serif text-xl text-zinc-900 dark:text-zinc-100"
+            data-i18n="auth.title"
           >
             Xác thực truy cập nghiên cứu
           </h2>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+          <p
+            class="text-xs text-zinc-500 dark:text-zinc-400 mt-1"
+            data-i18n="auth.subtitle"
+          >
             Mỗi nhà nghiên cứu sở hữu kho PDF, vector Qdrant và phiên hội thoại
             tách biệt.
           </p>
@@ -1167,6 +1253,7 @@
             type="button"
             id="auth-tab-login"
             class="py-2.5 text-center border-b-2 border-zinc-900 dark:border-zinc-100 text-zinc-900 dark:text-zinc-100 bg-white dark:bg-surface-900 transition"
+            data-i18n="auth.tab_login"
           >
             Đăng nhập
           </button>
@@ -1174,12 +1261,13 @@
             type="button"
             id="auth-tab-register"
             class="py-2.5 text-center border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 transition"
+            data-i18n="auth.tab_register"
           >
             Đăng ký
           </button>
         </div>
 
-        <div class="p-6 space-y-4">
+        <div class="p-4 sm:p-6 space-y-4">
           <!-- Session / Auth Error Alert -->
           <div
             id="auth-error-box"
@@ -1198,6 +1286,7 @@
               <label
                 for="login-email"
                 class="block font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1"
+                data-i18n="auth.email_label"
                 >Email</label
               >
               <input
@@ -1213,6 +1302,7 @@
               <label
                 for="login-password"
                 class="block font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1"
+                data-i18n="auth.password_label"
                 >Mật khẩu</label
               >
               <input
@@ -1231,7 +1321,7 @@
               class="w-full py-2.5 px-4 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-medium transition flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-              <span>Đăng nhập vào Workspace</span>
+              <span data-i18n="auth.login_btn">Đăng nhập vào Workspace</span>
             </button>
 
             <!-- Localhost Demo Account Helper -->
@@ -1245,10 +1335,11 @@
                 class="w-full py-2 px-3 rounded-md border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-zinc-500 dark:hover:border-zinc-500 bg-zinc-50 dark:bg-surface-950 text-zinc-700 dark:text-zinc-300 text-xs font-mono transition flex items-center justify-center gap-1.5"
               >
                 <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-                <span>Điền tài khoản Demo (Local)</span>
+                <span data-i18n="auth.demo_btn">Điền tài khoản Demo (Local)</span>
               </button>
               <p
                 class="text-[11px] text-center font-mono text-zinc-400 dark:text-zinc-500"
+                data-i18n="auth.demo_hint"
               >
                 Chỉ hiển thị trên localhost/127.0.0.1 · Bấm Đăng nhập để xác
                 thực
@@ -1262,6 +1353,7 @@
               <label
                 for="register-name"
                 class="block font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1"
+                data-i18n="auth.fullname_label"
                 >Họ và tên</label
               >
               <input
@@ -1270,6 +1362,7 @@
                 required
                 maxlength="255"
                 autocomplete="name"
+                data-i18n-placeholder="auth.fullname_placeholder"
                 placeholder="TS. Nguyễn Văn An"
                 class="w-full px-3 py-2 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-surface-950 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-300"
               />
@@ -1278,6 +1371,7 @@
               <label
                 for="register-email"
                 class="block font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1"
+                data-i18n="auth.email_label"
                 >Email</label
               >
               <input
@@ -1293,6 +1387,7 @@
               <label
                 for="register-password"
                 class="block font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1"
+                data-i18n="auth.password_label"
                 >Mật khẩu</label
               >
               <input
@@ -1301,11 +1396,13 @@
                 required
                 minlength="10"
                 autocomplete="new-password"
+                data-i18n-placeholder="auth.register_password_placeholder"
                 placeholder="Tạo mật khẩu mạnh"
                 class="w-full px-3 py-2 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-surface-950 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-300"
               />
               <p
                 class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mt-1"
+                data-i18n="auth.password_hint"
               >
                 Yêu cầu: &gt;= 10 ký tự, gồm chữ hoa, chữ thường và số
               </p>
@@ -1316,7 +1413,7 @@
               class="w-full py-2.5 px-4 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-medium transition flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-              <span>Tạo tài khoản &amp; Bắt đầu</span>
+              <span data-i18n="auth.register_btn">Tạo tài khoản &amp; Bắt đầu</span>
             </button>
           </form>
         </div>
@@ -1364,6 +1461,7 @@
               type="button"
               id="pdf-prev-btn"
               class="px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 disabled:opacity-40 transition"
+              data-i18n-title="pdf.prev"
               title="Trang trước"
             >
               <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
@@ -1378,6 +1476,7 @@
               type="button"
               id="pdf-next-btn"
               class="px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 disabled:opacity-40 transition"
+              data-i18n-title="pdf.next"
               title="Trang sau"
             >
               <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
@@ -1389,6 +1488,7 @@
               type="button"
               id="pdf-zoom-out-btn"
               class="px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition"
+              data-i18n-title="pdf.zoom_out"
               title="Thu nhỏ"
             >
               <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
@@ -1403,6 +1503,7 @@
               type="button"
               id="pdf-zoom-in-btn"
               class="px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition"
+              data-i18n-title="pdf.zoom_in"
               title="Phóng to"
             >
               <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
@@ -1414,16 +1515,18 @@
               type="button"
               id="pdf-download-btn"
               class="px-2.5 py-1 rounded border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center gap-1 text-[11px] disabled:opacity-40 transition"
+              data-i18n-title="pdf.download_title"
               title="Tải xuống PDF gốc"
             >
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>Tải PDF</span>
+              <span data-i18n="pdf.download">Tải PDF</span>
             </button>
 
             <button
               type="button"
               id="pdf-close-btn"
               class="ml-1 p-1.5 rounded border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 transition"
+              data-i18n-title="pdf.close"
               title="Đóng (ESC)"
             >
               <i data-lucide="x" class="w-4 h-4"></i>
@@ -1441,7 +1544,9 @@
             class="hidden my-auto mx-auto flex items-center gap-2 font-mono text-xs text-zinc-600 dark:text-zinc-400"
           >
             <i data-lucide="loader" class="w-4 h-4 animate-spin"></i>
-            <span>Đang tải tài liệu PDF và định vị đoạn dẫn chứng...</span>
+            <span data-i18n="pdf.loading"
+              >Đang tải tài liệu PDF và định vị đoạn dẫn chứng...</span
+            >
           </div>
 
           <div
@@ -1503,6 +1608,8 @@
           id="resize-pdf-modal-handle"
           class="resize-handle-corner focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 dark:focus-visible:ring-zinc-400"
           role="separator"
+          data-i18n-aria-label="resize.pdf_modal"
+          data-i18n-title="resize.pdf_modal"
           aria-label="Kéo góc để thay đổi kích thước cửa sổ PDF"
           tabindex="0"
           title="Kéo góc để thu nhỏ/phóng to khung PDF (nhấp đúp để đặt lại)"
@@ -1524,10 +1631,625 @@
       let refreshInFlightPromise = null;
 
       let currentConversationId = null;
+      let lastConversations = [];
       let allPapers = [];
       let isDarkMode = true;
       let isSendingChat = false;
       let lastComparisonData = null;
+      let lastCitationInspectorState = null;
+
+      // ==================== BILINGUAL I18N (EN / VI) ====================
+      const UI_LANG_STORAGE_KEY = "ui_lang";
+
+      const I18N = {
+        vi: {
+          "nav.lang_toggle_title": "Switch to English (EN / VI)",
+          "nav.theme_toggle_title": "Chuyển đổi giao diện Sáng / Tối",
+          "nav.workspace": "Workspace",
+          "nav.chat": "Truy vấn & Tổng hợp",
+          "nav.papers": "Kho Tài liệu (PDF)",
+          "nav.compare": "Ma trận Đối chiếu",
+          "nav.sessions": "Phiên làm việc",
+          "nav.assistant_footer": "Trợ lý Nghiên cứu AI",
+          "nav.toggle_sidebar": "Thu gọn / Mở rộng thanh bên",
+          "conv.new": "Phiên nghiên cứu mới",
+          "conv.default_title": "Phiên nghiên cứu",
+          "conv.empty": "Chưa có lịch sử phiên",
+          "conv.delete_title": "Xóa phiên làm việc",
+          "conv.delete_confirm": "Xóa phiên làm việc này?",
+          "conv.deleted": "Đã xóa phiên làm việc.",
+          "conv.load_failed": "Không thể tải lịch sử phiên",
+          "conv.load_net_err": "Lỗi kết nối khi tải danh sách phiên.",
+          "conv.open_failed": "Không thể tải nội dung phiên làm việc",
+          "conv.invalid": "Phản hồi phiên làm việc không hợp lệ.",
+          "conv.open_err": "Lỗi khi mở phiên làm việc: {msg}",
+          "conv.delete_failed": "Không thể xóa phiên làm việc",
+          "conv.delete_err": "Lỗi khi xóa phiên làm việc: {msg}",
+          "resize.sidebar": "Kéo để thay đổi chiều rộng thanh bên (nhấp đúp để đặt lại)",
+          "resize.chat_input": "Kéo để thay đổi chiều cao ô nhập câu hỏi (nhấp đúp để đặt lại)",
+          "resize.citation": "Kéo để thay đổi chiều rộng bảng kiểm chứng nguồn (nhấp đúp để đặt lại)",
+          "resize.compare_list": "Kéo để thay đổi chiều cao danh sách tài liệu (nhấp đúp để đặt lại)",
+          "resize.pdf_modal": "Kéo góc để thu nhỏ/phóng to khung PDF (nhấp đúp để đặt lại)",
+          "auth.logout_title": "Đăng xuất phiên hiện tại",
+          "auth.logout": "Thoát",
+          "auth.logout_all": "Đăng xuất tất cả thiết bị",
+          "auth.workspace_badge": "Corpus Multi-User Workspace",
+          "auth.title": "Xác thực truy cập nghiên cứu",
+          "auth.subtitle": "Mỗi nhà nghiên cứu sở hữu kho PDF, vector Qdrant và phiên hội thoại tách biệt.",
+          "auth.tab_login": "Đăng nhập",
+          "auth.tab_register": "Đăng ký",
+          "auth.email_label": "Email",
+          "auth.password_label": "Mật khẩu",
+          "auth.login_btn": "Đăng nhập vào Workspace",
+          "auth.demo_btn": "Điền tài khoản Demo (Local)",
+          "auth.demo_hint": "Chỉ hiển thị trên localhost/127.0.0.1 · Bấm Đăng nhập để xác thực",
+          "auth.fullname_label": "Họ và tên",
+          "auth.fullname_placeholder": "TS. Nguyễn Văn An",
+          "auth.register_password_placeholder": "Tạo mật khẩu mạnh",
+          "auth.password_hint": "Yêu cầu: >= 10 ký tự, gồm chữ hoa, chữ thường và số",
+          "auth.register_btn": "Tạo tài khoản & Bắt đầu",
+          "auth.invalid_response": "Phản hồi xác thực không hợp lệ.",
+          "auth.session_expired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+          "auth.locked": "Tài khoản tạm thời bị khóa do đăng nhập sai nhiều lần. Vui lòng thử lại sau.",
+          "auth.bad_credentials": "Email hoặc mật khẩu không chính xác.",
+          "auth.login_failed": "Đăng nhập thất bại",
+          "auth.missing_credentials": "Vui lòng nhập đầy đủ email và mật khẩu.",
+          "auth.welcome": "Xin chào, {name}!",
+          "auth.password_policy": "Mật khẩu phải có >= 10 ký tự, gồm chữ hoa, chữ thường và số.",
+          "auth.register_failed": "Đăng ký tài khoản thất bại",
+          "auth.register_ok": "Đã tạo tài khoản và đăng nhập thành công.",
+          "auth.logged_out": "Đã đăng xuất khỏi phiên làm việc.",
+          "auth.logout_all_confirm": "Đăng xuất khỏi TẤT CẢ thiết bị và thu hồi toàn bộ phiên đang hoạt động?",
+          "auth.logout_all_failed": "Không thể thu hồi tất cả phiên",
+          "auth.logout_all_ok": "Đã đăng xuất khỏi tất cả thiết bị.",
+          "err.rate_limit_retry": "Quá nhiều yêu cầu (429). Vui lòng thử lại sau {retry} giây.",
+          "err.rate_limit": "Quá nhiều yêu cầu (429). Vui lòng đợi một lát rồi thử lại.",
+          "err.server_invalid": "Phản hồi máy chủ không hợp lệ.",
+          "err.network": "Lỗi kết nối máy chủ: {msg}",
+          "err.conn": "Lỗi kết nối: {msg}",
+          "chat.empty_eyebrow": "Scientific Literature Synthesis",
+          "chat.empty_title": "Truy vấn và đối chiếu dẫn chứng học thuật",
+          "chat.empty_desc": "Hệ thống phân tích cấu trúc PDF hai cột, phân đoạn theo đề mục (Section-aware Chunking) và đối chiếu chéo qua mô hình Reranker trước khi trích xuất câu trả lời kèm số trang gốc.",
+          "chat.starters_heading": "Mẫu truy vấn nghiên cứu",
+          "starter.1.code": "TỔNG HỢP PHƯƠNG PHÁP",
+          "starter.1.prompt": "Những phương pháp nào được sử dụng để phát hiện bệnh trên lá cây?",
+          "starter.1.label": "Tổng hợp các phương pháp Deep Learning phát hiện bệnh trên lá cây",
+          "starter.2.code": "ĐỐI CHIẾU THỰC NGHIỆM",
+          "starter.2.prompt": "So sánh kiến trúc và kết quả accuracy của ResNet và ViT?",
+          "starter.2.label": "Đối chiếu kiến trúc và chỉ số Accuracy giữa ResNet và Vision Transformer",
+          "chat.input_placeholder": "Nhập câu hỏi nghiên cứu hoặc yêu cầu trích xuất dữ liệu...",
+          "chat.send_btn": "Truy vấn",
+          "chat.citation_hint": "Trích dẫn xác thực theo nguồn tài liệu",
+          "chat.loading": "Đang tìm kiếm dẫn chứng và tổng hợp câu trả lời...",
+          "chat.failed": "Truy vấn thất bại",
+          "chat.failed_msg": "Không thể hoàn tất truy vấn: {msg}",
+          "chat.conn_failed_msg": "Không thể hoàn tất truy vấn do lỗi kết nối: {msg}",
+          "chat.role_user": "CÂU HỎI NGHIÊN CỨU",
+          "chat.role_assistant": "KẾT QUẢ TỔNG HỢP",
+          "chat.citations_verified_count": "{count} dẫn chứng xác minh",
+          "chat.unresolved_title": "Trích dẫn chưa được xác minh (Unresolved Citations)",
+          "chat.verified_title": "Dẫn chứng đã xác minh (Verified Citations)",
+          "chat.retrieved_title": "Tài liệu tham khảo đã truy xuất (chưa được trích dẫn trực tiếp) · {count}",
+          "chat.expand": "Mở rộng",
+          "chat.uncited": "Chưa trích dẫn",
+          "chat.faith_error": "Lỗi",
+          "chat.faith_saved_extractive": "Trích xuất cục bộ (đã lưu)",
+          "chat.faith_saved_nodata": "Không có dữ liệu (đã lưu)",
+          "chat.faith_saved_cited": "Đã lưu · Có dẫn chứng",
+          "chat.faith_saved": "Đã lưu",
+          "chat.cit_verified_tip": "Nguồn đã xác minh: {title}",
+          "chat.cit_unverified_tip": "Trích dẫn chưa được xác minh nguồn gốc",
+          "inspector.title": "Kiểm chứng Nguồn",
+          "inspector.close": "Đóng bảng kiểm chứng nguồn",
+          "inspector.inline_label": "Dẫn chứng nội văn",
+          "inspector.faithfulness_label": "Kiểm chứng Faithfulness",
+          "inspector.unverified_title": "Trích dẫn chưa xác minh được trong tài liệu",
+          "inspector.unverified_desc_unresolved": "Không tìm thấy đoạn văn bản gốc (chunk) nào khớp xác thực với trích dẫn này trong tập tài liệu đã truy xuất.",
+          "inspector.unverified_desc_unlinked": "Trích dẫn này chưa được liên kết với một đoạn văn bản đã xác minh.",
+          "inspector.verified_badge": "Verified Citation · Khớp Vector Chunk gốc",
+          "inspector.retrieved_badge": "Retrieved Context · Chưa được trích dẫn trực tiếp",
+          "inspector.inline_citation": "Inline Citation",
+          "inspector.source_doc": "Tài liệu nguồn",
+          "inspector.section": "SECTION",
+          "inspector.location": "LOCATION",
+          "inspector.pages_range": "Trang {start}–{end}",
+          "inspector.page_single": "Trang {page}",
+          "inspector.relevance": "RELEVANCE SCORE",
+          "inspector.passage": "Đoạn văn bản gốc (Extracted Passage)",
+          "inspector.open_pdf": "Mở PDF gốc (Trang {page})",
+          "papers.eyebrow": "Quản lý Tài liệu Nghiên cứu",
+          "papers.title": "Kho Lưu Trữ Bài Báo Khoa Học",
+          "papers.seed_btn": "Nạp 15 bài mẫu",
+          "papers.seeding": "Đang nạp... ({sec}s)",
+          "papers.refresh_btn": "Đồng bộ",
+          "papers.drop_prefix": "Kéo thả tài liệu PDF vào đây, hoặc ",
+          "papers.drop_browse": "chọn tệp từ máy",
+          "papers.drop_hint": "Hỗ trợ PDF học thuật (tối đa 25MB) · Tự động trích xuất nội dung & dẫn chứng",
+          "papers.uploading": "Đang bóc tách cấu trúc & tạo vector nhúng...",
+          "papers.col_title": "Tiêu đề tài liệu",
+          "papers.col_authors": "Tác giả",
+          "papers.col_length": "Độ dài",
+          "papers.col_status": "Trạng thái",
+          "papers.col_actions": "Thao tác",
+          "papers.count_zero": "0 tài liệu",
+          "papers.count_one": "1 tài liệu",
+          "papers.count_many": "{count} tài liệu",
+          "papers.count_ready": "{ready}/{total} sẵn sàng",
+          "papers.empty": "Chưa có tài liệu nào trong chỉ mục. Hãy tải file PDF lên hoặc bấm 'Nạp 15 bài mẫu'.",
+          "papers.load_failed": "Không thể tải danh sách tài liệu",
+          "papers.load_row_err": "Lỗi tải tài liệu: {msg}",
+          "papers.load_net_err": "Lỗi kết nối khi tải danh sách tài liệu.",
+          "papers.status_ready": "Sẵn sàng",
+          "papers.status_ready_title": "Tài liệu đã lập chỉ mục đầy đủ",
+          "papers.status_processing": "Đang xử lý",
+          "papers.status_processing_title": "Đang xử lý lập chỉ mục",
+          "papers.status_no_text": "Không có văn bản",
+          "papers.status_no_text_title": "PDF không có văn bản trích xuất được (cần OCR hoặc thử lập chỉ mục lại)",
+          "papers.status_failed": "Lỗi lập chỉ mục",
+          "papers.status_failed_title": "Lập chỉ mục thất bại — có thể bấm Re-index để thử lại",
+          "papers.status_unknown": "Không xác định",
+          "papers.status_unknown_title": "Trạng thái tài liệu",
+          "papers.hint_no_text": "Không có văn bản trích xuất được",
+          "papers.hint_processing": "Đang xử lý hoặc bị gián đoạn",
+          "papers.hint_failed": "Lỗi lập chỉ mục vector",
+          "papers.open_pdf_title": "Mở PDF gốc",
+          "papers.reindex_title": "Lập chỉ mục lại tài liệu",
+          "papers.delete_title": "Xóa bài báo",
+          "papers.seed_failed": "Không thể nạp bộ bài báo mẫu",
+          "papers.seed_invalid": "Phản hồi nạp bài mẫu không hợp lệ từ máy chủ.",
+          "papers.seed_ok": "Đã nạp mới {seeded} bài báo mẫu (tổng {total} bài)",
+          "papers.seed_exists": "Tất cả 15 bài báo mẫu đã có sẵn trong workspace của bạn",
+          "papers.seed_none": "Không có bài báo mẫu mới nào được nạp.",
+          "papers.seed_err": "Lỗi khi nạp bài mẫu: {msg}",
+          "papers.reindex_failed": "Không thể lập chỉ mục lại tài liệu",
+          "papers.reindex_no_text": "Tài liệu vẫn không trích xuất được văn bản.",
+          "papers.reindex_err_status": "Lập chỉ mục lại thất bại.",
+          "papers.reindex_ok": "Đã lập chỉ mục lại tài liệu thành công.",
+          "papers.reindex_err": "Lỗi khi lập chỉ mục lại: {msg}",
+          "papers.only_pdf": "Vui lòng chỉ chọn tệp định dạng PDF.",
+          "papers.upload_failed": "Không thể tải lên tệp PDF",
+          "papers.upload_unknown": "Đã tải lên {name} nhưng không rõ trạng thái chỉ mục.",
+          "papers.upload_ready": "Đã lập chỉ mục: {name}",
+          "papers.upload_no_text": "Đã lưu {name} nhưng không trích xuất được văn bản.",
+          "papers.upload_processing": "Đã tải lên {name} — đang xử lý lập chỉ mục.",
+          "papers.upload_status_failed": "Tải lên {name} nhưng lập chỉ mục thất bại.",
+          "papers.upload_other": "Đã tải lên {name} (trạng thái: {status}).",
+          "papers.upload_err": "Lỗi tải lên: {msg}",
+          "papers.delete_confirm": "Xác nhận xóa tài liệu này và toàn bộ vector liên quan khỏi chỉ mục?",
+          "papers.delete_failed": "Không thể xóa tài liệu",
+          "papers.delete_warn": "Đã xóa chỉ mục tài liệu (lưu ý: tệp PDF vật lý chưa thể xóa).",
+          "papers.delete_ok": "Đã xóa tài liệu khỏi chỉ mục.",
+          "papers.delete_err": "Lỗi khi xóa tài liệu: {msg}",
+          "compare.eyebrow": "Cross-Document Matrix",
+          "compare.title": "Ma Trận Đối Chiếu Đa Bài Báo",
+          "compare.select_hint": "Chọn tối thiểu 02 tài liệu để trích xuất ma trận",
+          "compare.run_btn": "Tổng hợp Bảng Đối chiếu",
+          "compare.error_heading": "Không thể đối chiếu tài liệu",
+          "compare.result_heading": "Kết quả tổng hợp thực nghiệm",
+          "compare.export_csv": "Xuất CSV (Excel)",
+          "compare.export_md": "Xuất Markdown (.md)",
+          "compare.col_paper": "Bài báo",
+          "compare.col_evidence_status": "Trạng thái bằng chứng",
+          "compare.col_method": "Phương pháp",
+          "compare.col_dataset": "Dataset",
+          "compare.col_metric": "Metric",
+          "compare.col_result": "Kết quả",
+          "compare.col_citations": "Dẫn chứng",
+          "compare.empty_library": "Chưa có bài báo nào trong kho để đối chiếu.",
+          "compare.badge_verified": "Đã xác minh",
+          "compare.badge_ai_unavailable": "Chưa kết nối AI",
+          "compare.badge_missing": "Thiếu bằng chứng",
+          "compare.min_two": "Vui lòng chọn ít nhất 02 bài báo để đối chiếu.",
+          "compare.failed_fallback": "Không thể tạo ma trận đối chiếu",
+          "compare.mode_prefix": "CHẾ ĐỘ: {label}",
+          "compare.mode_ai": "Tổng hợp AI",
+          "compare.mode_ai_unavailable": "Chưa kết nối AI",
+          "compare.mode_insufficient": "Thiếu bằng chứng",
+          "compare.banner_ai_unavailable": "Cảnh báo (Chưa kết nối AI): Dịch vụ tổng hợp LLM hiện không khả dụng. Hệ thống hiển thị trạng thái trung thực và không tự suy diễn số liệu.",
+          "compare.banner_insufficient": "Cảnh báo (Thiếu bằng chứng): Các tài liệu được chọn chưa có đủ nội dung lập chỉ mục để trích xuất bảng so sánh.",
+          "compare.banner_other": "Cảnh báo chế độ đối chiếu ({mode}): Kết quả tổng hợp bị giới hạn do thiếu dữ liệu hoặc dịch vụ LLM.",
+          "compare.open_pdf_title": "Mở PDF gốc để đối chiếu bằng chứng",
+          "compare.open_pdf_page": "Mở PDF Trang {page}",
+          "compare.error_prefix": "Lỗi khi đối chiếu: {msg}",
+          "compare.no_data_csv": "Chưa có kết quả đối chiếu để xuất CSV.",
+          "compare.export_csv_ok": "Đã xuất bảng đối chiếu CSV (Excel UTF-8).",
+          "compare.no_data_md": "Chưa có kết quả đối chiếu để xuất Markdown.",
+          "compare.export_md_ok": "Đã xuất báo cáo đối chiếu Markdown (.md).",
+          "compare.md_title": "# Ma Trận Đối Chiếu Nghiên Cứu (Research Comparison)",
+          "compare.md_summary_heading": "## Tóm tắt tổng hợp",
+          "compare.md_no_summary": "Không có tóm tắt.",
+          "compare.md_table_heading": "## Bảng đối chiếu thực nghiệm",
+          "pdf.prev": "Trang trước",
+          "pdf.next": "Trang sau",
+          "pdf.zoom_out": "Thu nhỏ",
+          "pdf.zoom_in": "Phóng to",
+          "pdf.download_title": "Tải xuống PDF gốc",
+          "pdf.download": "Tải PDF",
+          "pdf.close": "Đóng (ESC)",
+          "pdf.loading": "Đang tải tài liệu PDF và định vị đoạn dẫn chứng...",
+          "pdf.page_indicator": "Trang {cur} / {total}",
+          "pdf.viewing_page": "Đang xem trang gốc",
+          "pdf.no_text_layer": "Không có lớp văn bản trên trang này",
+          "pdf.highlighted_count": "Đã tô sáng {count} cụm từ khớp dẫn chứng",
+          "pdf.no_direct_match": "Không khớp trực tiếp trên trang này — đối chiếu snippet bên dưới",
+          "pdf.render_page": "Đang hiển thị trang PDF",
+          "pdf.default_doc_title": "Tài liệu khoa học",
+          "pdf.no_snippet": "Không có đoạn trích dẫn cụ thể cho yêu cầu mở trang này.",
+          "pdf.loading_file": "Đang tải tệp PDF...",
+          "pdf.missing_paper_id": "Thiếu mã định danh bài báo (paper_id). Đang hiển thị đoạn dẫn chứng đã xác minh bên dưới.",
+          "pdf.snippet_only": "Chỉ hiển thị đoạn trích dẫn",
+          "pdf.cannot_fetch": "Không thể tải tệp PDF gốc",
+          "pdf.fallback_notice": "Trình kết xuất PDF.js không khả dụng (offline/CSP). Đã chuyển sang trình xem PDF gốc của trình duyệt.",
+          "pdf.browser_mode": "Trang {page} (Chế độ trình duyệt)",
+          "pdf.open_failed_notice": "Không thể mở tệp PDF gốc ({msg}). Bạn vẫn có thể kiểm chứng đoạn văn bản trích xuất bên dưới.",
+          "pdf.error_snippet_status": "Lỗi tải PDF — xem snippet",
+          "pdf.toast_open_error": "Không thể mở PDF: {msg}",
+        },
+        en: {
+          "nav.lang_toggle_title": "Chuyển sang Tiếng Việt (EN / VI)",
+          "nav.theme_toggle_title": "Toggle Light / Dark theme",
+          "nav.workspace": "Workspace",
+          "nav.chat": "Research Q&A",
+          "nav.papers": "Document Library",
+          "nav.compare": "Comparison Matrix",
+          "nav.sessions": "Sessions",
+          "nav.assistant_footer": "AI Research Assistant",
+          "nav.toggle_sidebar": "Collapse / Expand sidebar",
+          "conv.new": "New Research Session",
+          "conv.default_title": "Research Session",
+          "conv.empty": "No session history",
+          "conv.delete_title": "Delete session",
+          "conv.delete_confirm": "Delete this research session?",
+          "conv.deleted": "Session deleted.",
+          "conv.load_failed": "Unable to load session history",
+          "conv.load_net_err": "Network error while loading sessions.",
+          "conv.open_failed": "Unable to load session messages",
+          "conv.invalid": "Invalid session response.",
+          "conv.open_err": "Failed to open session: {msg}",
+          "conv.delete_failed": "Unable to delete session",
+          "conv.delete_err": "Failed to delete session: {msg}",
+          "resize.sidebar": "Drag to resize sidebar (double-click to reset)",
+          "resize.chat_input": "Drag to resize composer height (double-click to reset)",
+          "resize.citation": "Drag to resize Source Inspector (double-click to reset)",
+          "resize.compare_list": "Drag to resize paper checklist height (double-click to reset)",
+          "resize.pdf_modal": "Drag corner to resize PDF viewer (double-click to reset)",
+          "auth.logout_title": "Sign out current session",
+          "auth.logout": "Sign Out",
+          "auth.logout_all": "Sign Out All Devices",
+          "auth.workspace_badge": "Corpus Multi-User Workspace",
+          "auth.title": "Research Workspace Sign-In",
+          "auth.subtitle": "Each researcher has an isolated PDF library, Qdrant vector index, and session history.",
+          "auth.tab_login": "Sign In",
+          "auth.tab_register": "Register",
+          "auth.email_label": "Email",
+          "auth.password_label": "Password",
+          "auth.login_btn": "Sign In to Workspace",
+          "auth.demo_btn": "Fill Demo Account (Local)",
+          "auth.demo_hint": "Shown only on localhost/127.0.0.1 · Click Sign In to authenticate",
+          "auth.fullname_label": "Full Name",
+          "auth.fullname_placeholder": "Dr. Jane Doe",
+          "auth.register_password_placeholder": "Create a strong password",
+          "auth.password_hint": "Required: >= 10 chars, including uppercase, lowercase, and a digit",
+          "auth.register_btn": "Create Account & Start",
+          "auth.invalid_response": "Invalid authentication response.",
+          "auth.session_expired": "Your session has expired. Please sign in again.",
+          "auth.locked": "Account temporarily locked due to repeated failed attempts. Please try again later.",
+          "auth.bad_credentials": "Incorrect email or password.",
+          "auth.login_failed": "Sign-in failed",
+          "auth.missing_credentials": "Please enter both email and password.",
+          "auth.welcome": "Welcome, {name}!",
+          "auth.password_policy": "Password must be >= 10 characters with uppercase, lowercase, and a digit.",
+          "auth.register_failed": "Account registration failed",
+          "auth.register_ok": "Account created and signed in successfully.",
+          "auth.logged_out": "Signed out of session.",
+          "auth.logout_all_confirm": "Sign out from ALL devices and revoke all active sessions?",
+          "auth.logout_all_failed": "Unable to revoke all sessions",
+          "auth.logout_all_ok": "Signed out from all devices.",
+          "err.rate_limit_retry": "Too many requests (429). Please retry after {retry} seconds.",
+          "err.rate_limit": "Rate limit exceeded (429). Please wait a moment and try again.",
+          "err.server_invalid": "Invalid server response.",
+          "err.network": "Server connection error: {msg}",
+          "err.conn": "Connection error: {msg}",
+          "chat.empty_eyebrow": "Scientific Literature Synthesis",
+          "chat.empty_title": "Query & Verify Academic Literature",
+          "chat.empty_desc": "Parses two-column academic PDFs with section-aware chunking and cross-encoder reranking before synthesizing grounded answers with page-level citations.",
+          "chat.starters_heading": "Sample Research Prompts",
+          "starter.1.code": "METHOD SYNTHESIS",
+          "starter.1.prompt": "What deep learning methods are used for plant leaf disease detection?",
+          "starter.1.label": "Synthesize deep learning methods for plant leaf disease detection",
+          "starter.2.code": "BENCHMARK COMPARISON",
+          "starter.2.prompt": "Compare the architecture and accuracy results between ResNet and ViT?",
+          "starter.2.label": "Compare architecture and accuracy metrics between ResNet and Vision Transformer",
+          "chat.input_placeholder": "Ask a research question or request evidence extraction...",
+          "chat.send_btn": "Ask",
+          "chat.citation_hint": "Citations verified against indexed source passages",
+          "chat.loading": "Retrieving evidence passages and synthesizing answer...",
+          "chat.failed": "Query failed",
+          "chat.failed_msg": "Could not complete query: {msg}",
+          "chat.conn_failed_msg": "Could not complete query due to connection error: {msg}",
+          "chat.role_user": "RESEARCH QUERY",
+          "chat.role_assistant": "SYNTHESIZED ANSWER",
+          "chat.citations_verified_count": "{count} verified citations",
+          "chat.unresolved_title": "Unresolved Citations",
+          "chat.verified_title": "Verified Citations",
+          "chat.retrieved_title": "Retrieved Context (not directly cited) · {count}",
+          "chat.expand": "Expand",
+          "chat.uncited": "Uncited",
+          "chat.faith_error": "Error",
+          "chat.faith_saved_extractive": "Extractive Fallback (saved)",
+          "chat.faith_saved_nodata": "No Data (saved)",
+          "chat.faith_saved_cited": "Saved · Cited",
+          "chat.faith_saved": "Saved",
+          "chat.cit_verified_tip": "Verified source: {title}",
+          "chat.cit_unverified_tip": "Unverified citation source",
+          "inspector.title": "Source Inspector",
+          "inspector.close": "Close Source Inspector",
+          "inspector.inline_label": "Inline Citation",
+          "inspector.faithfulness_label": "Faithfulness Check",
+          "inspector.unverified_title": "Citation not verified in retrieved documents",
+          "inspector.unverified_desc_unresolved": "No matching source chunk was found in the retrieved passages for this citation.",
+          "inspector.unverified_desc_unlinked": "This citation is not linked to a verified source passage.",
+          "inspector.verified_badge": "Verified Citation · Matched Source Chunk",
+          "inspector.retrieved_badge": "Retrieved Context · Not Directly Cited",
+          "inspector.inline_citation": "Inline Citation",
+          "inspector.source_doc": "Source Document",
+          "inspector.section": "SECTION",
+          "inspector.location": "LOCATION",
+          "inspector.pages_range": "Pages {start}–{end}",
+          "inspector.page_single": "Page {page}",
+          "inspector.relevance": "RELEVANCE SCORE",
+          "inspector.passage": "Extracted Passage",
+          "inspector.open_pdf": "Open Original PDF (Page {page})",
+          "papers.eyebrow": "Research Document Management",
+          "papers.title": "Scientific Paper Repository",
+          "papers.seed_btn": "Load 15 Samples",
+          "papers.seeding": "Loading... ({sec}s)",
+          "papers.refresh_btn": "Refresh",
+          "papers.drop_prefix": "Drag & drop a PDF paper here, or ",
+          "papers.drop_browse": "browse from your device",
+          "papers.drop_hint": "Supports academic PDFs (max 25MB) · Automatic layout parsing & citation indexing",
+          "papers.uploading": "Parsing document layout & generating vector embeddings...",
+          "papers.col_title": "Document Title",
+          "papers.col_authors": "Authors",
+          "papers.col_length": "Length",
+          "papers.col_status": "Status",
+          "papers.col_actions": "Actions",
+          "papers.count_zero": "0 papers",
+          "papers.count_one": "1 paper",
+          "papers.count_many": "{count} papers",
+          "papers.count_ready": "{ready}/{total} ready",
+          "papers.empty": "No documents indexed yet. Upload a PDF or click 'Load 15 Samples'.",
+          "papers.load_failed": "Unable to load document library",
+          "papers.load_row_err": "Failed to load papers: {msg}",
+          "papers.load_net_err": "Network error while loading document library.",
+          "papers.status_ready": "Ready",
+          "papers.status_ready_title": "Document fully indexed",
+          "papers.status_processing": "Processing",
+          "papers.status_processing_title": "Indexing in progress",
+          "papers.status_no_text": "No Text",
+          "papers.status_no_text_title": "No extractable text found in PDF (OCR needed or try re-indexing)",
+          "papers.status_failed": "Failed",
+          "papers.status_failed_title": "Indexing failed — click Re-index to retry",
+          "papers.status_unknown": "Unknown",
+          "papers.status_unknown_title": "Document status",
+          "papers.hint_no_text": "No extractable text",
+          "papers.hint_processing": "Processing or interrupted",
+          "papers.hint_failed": "Vector indexing failed",
+          "papers.open_pdf_title": "Open original PDF",
+          "papers.reindex_title": "Re-index document",
+          "papers.delete_title": "Delete paper",
+          "papers.seed_failed": "Unable to load sample papers",
+          "papers.seed_invalid": "Invalid sample seeding response from server.",
+          "papers.seed_ok": "Loaded {seeded} new sample papers (total {total})",
+          "papers.seed_exists": "All 15 sample papers are already in your workspace",
+          "papers.seed_none": "No new sample papers were loaded.",
+          "papers.seed_err": "Sample loading error: {msg}",
+          "papers.reindex_failed": "Unable to re-index document",
+          "papers.reindex_no_text": "Document still has no extractable text.",
+          "papers.reindex_err_status": "Re-indexing failed.",
+          "papers.reindex_ok": "Document re-indexed successfully.",
+          "papers.reindex_err": "Re-index error: {msg}",
+          "papers.only_pdf": "Please select a PDF file only.",
+          "papers.upload_failed": "Unable to upload PDF file",
+          "papers.upload_unknown": "Uploaded {name} with unknown index status.",
+          "papers.upload_ready": "Indexed: {name}",
+          "papers.upload_no_text": "Saved {name} but no extractable text was found.",
+          "papers.upload_processing": "Uploaded {name} — indexing in progress.",
+          "papers.upload_status_failed": "Uploaded {name} but indexing failed.",
+          "papers.upload_other": "Uploaded {name} (status: {status}).",
+          "papers.upload_err": "Upload error: {msg}",
+          "papers.delete_confirm": "Delete this document and all associated vectors from the index?",
+          "papers.delete_failed": "Unable to delete document",
+          "papers.delete_warn": "Index deleted (note: physical PDF file could not be removed).",
+          "papers.delete_ok": "Document removed from index.",
+          "papers.delete_err": "Error deleting document: {msg}",
+          "compare.eyebrow": "Cross-Document Matrix",
+          "compare.title": "Cross-Document Comparison Matrix",
+          "compare.select_hint": "Select at least 02 papers to extract comparison matrix",
+          "compare.run_btn": "Generate Comparison",
+          "compare.error_heading": "Comparison Failed",
+          "compare.result_heading": "Empirical Synthesis Results",
+          "compare.export_csv": "Export CSV",
+          "compare.export_md": "Export Markdown",
+          "compare.col_paper": "Paper",
+          "compare.col_evidence_status": "Evidence Status",
+          "compare.col_method": "Method",
+          "compare.col_dataset": "Dataset",
+          "compare.col_metric": "Metric",
+          "compare.col_result": "Result",
+          "compare.col_citations": "Citations",
+          "compare.empty_library": "No papers in library to compare.",
+          "compare.badge_verified": "Verified",
+          "compare.badge_ai_unavailable": "AI Unavailable",
+          "compare.badge_missing": "Missing Evidence",
+          "compare.min_two": "Please select at least 02 papers to compare.",
+          "compare.failed_fallback": "Unable to generate comparison matrix",
+          "compare.mode_prefix": "MODE: {label}",
+          "compare.mode_ai": "AI Synthesis",
+          "compare.mode_ai_unavailable": "AI Unavailable",
+          "compare.mode_insufficient": "Insufficient Evidence",
+          "compare.banner_ai_unavailable": "Warning (AI Unavailable): The LLM synthesis service is currently unavailable. Honest status is displayed without fabricating metrics.",
+          "compare.banner_insufficient": "Warning (Insufficient Evidence): Selected documents do not have enough indexed content to extract a comparison table.",
+          "compare.banner_other": "Comparison mode notice ({mode}): Synthesis is limited due to missing data or LLM availability.",
+          "compare.open_pdf_title": "Open original PDF to verify evidence",
+          "compare.open_pdf_page": "Open PDF Page {page}",
+          "compare.error_prefix": "Comparison error: {msg}",
+          "compare.no_data_csv": "No comparison results to export as CSV.",
+          "compare.export_csv_ok": "Exported comparison matrix CSV (Excel UTF-8).",
+          "compare.no_data_md": "No comparison results to export as Markdown.",
+          "compare.export_md_ok": "Exported comparison report Markdown (.md).",
+          "compare.md_title": "# Research Comparison Matrix",
+          "compare.md_summary_heading": "## Synthesis Summary",
+          "compare.md_no_summary": "No summary available.",
+          "compare.md_table_heading": "## Empirical Comparison Table",
+          "pdf.prev": "Previous page",
+          "pdf.next": "Next page",
+          "pdf.zoom_out": "Zoom out",
+          "pdf.zoom_in": "Zoom in",
+          "pdf.download_title": "Download original PDF",
+          "pdf.download": "Download",
+          "pdf.close": "Close (ESC)",
+          "pdf.loading": "Loading PDF document and locating evidence span...",
+          "pdf.page_indicator": "Page {cur} / {total}",
+          "pdf.viewing_page": "Viewing original page",
+          "pdf.no_text_layer": "No text layer on this page",
+          "pdf.highlighted_count": "Highlighted {count} matching spans",
+          "pdf.no_direct_match": "No direct match on this page — inspect snippet below",
+          "pdf.render_page": "Displaying PDF page",
+          "pdf.default_doc_title": "Scientific Paper",
+          "pdf.no_snippet": "No specific excerpt was provided for this page request.",
+          "pdf.loading_file": "Loading PDF file...",
+          "pdf.missing_paper_id": "Missing paper identifier (paper_id). Showing verified evidence excerpt below.",
+          "pdf.snippet_only": "Showing excerpt only",
+          "pdf.cannot_fetch": "Unable to load original PDF file",
+          "pdf.fallback_notice": "PDF.js renderer unavailable (offline/CSP). Switched to browser native PDF viewer.",
+          "pdf.browser_mode": "Page {page} (Browser viewer)",
+          "pdf.open_failed_notice": "Unable to open original PDF ({msg}). You can still inspect the extracted passage below.",
+          "pdf.error_snippet_status": "PDF load error — showing snippet",
+          "pdf.toast_open_error": "Unable to open PDF: {msg}",
+        },
+      };
+
+      function detectInitialLanguage() {
+        try {
+          const saved = localStorage.getItem(UI_LANG_STORAGE_KEY);
+          if (saved === "en" || saved === "vi") return saved;
+        } catch (_) {}
+        const navLang = (
+          (typeof navigator !== "undefined" && navigator.language) ||
+          ""
+        ).toLowerCase();
+        return navLang.startsWith("vi") ? "vi" : "en";
+      }
+
+      let currentLang = detectInitialLanguage();
+
+      function t(key, vars = null) {
+        const dict = I18N[currentLang] || I18N.en;
+        let text = dict[key] ?? I18N.en[key] ?? I18N.vi[key] ?? key;
+        if (vars && typeof vars === "object") {
+          Object.entries(vars).forEach(([k, v]) => {
+            text = text.replaceAll(`{${k}}`, String(v ?? ""));
+          });
+        }
+        return text;
+      }
+
+      function applyI18nAttributes(root = document) {
+        root.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (key) el.textContent = t(key);
+        });
+        root.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-placeholder");
+          if (key) el.setAttribute("placeholder", t(key));
+        });
+        root.querySelectorAll("[data-i18n-title]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-title");
+          if (key) el.setAttribute("title", t(key));
+        });
+        root.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-aria-label");
+          if (key) el.setAttribute("aria-label", t(key));
+        });
+      }
+
+      function updateLangToggleButtons() {
+        const badge = currentLang === "vi" ? "VI" : "EN";
+        ["lang-toggle-btn", "auth-lang-toggle-btn"].forEach((id) => {
+          const btn = document.getElementById(id);
+          if (btn) {
+            btn.textContent = badge;
+            btn.title = t("nav.lang_toggle_title");
+            btn.setAttribute("aria-label", t("nav.lang_toggle_title"));
+          }
+        });
+      }
+
+      function applyLanguage(lang, { persist = true } = {}) {
+        currentLang = lang === "vi" ? "vi" : "en";
+        document.documentElement.lang = currentLang;
+        if (persist) {
+          try {
+            localStorage.setItem(UI_LANG_STORAGE_KEY, currentLang);
+          } catch (_) {}
+        }
+
+        applyI18nAttributes(document);
+        updateLangToggleButtons();
+        updateIndexedPapersCountBadge();
+
+        if (!currentConversationId) {
+          const convTitle = document.getElementById("current-conv-title");
+          if (convTitle) convTitle.textContent = t("conv.new");
+        }
+        if (document.getElementById("chat-empty-state")) {
+          renderNewConversationEmptyState();
+        }
+        if (Array.isArray(lastConversations)) {
+          renderConversationsList(lastConversations);
+        }
+        renderPapersTable();
+
+        const checkedIds = new Set(
+          Array.from(
+            document.querySelectorAll('input[name="compare-paper"]:checked'),
+          ).map((el) => el.value),
+        );
+        renderCompareChecklist(checkedIds);
+        if (lastComparisonData) {
+          renderComparisonResult(lastComparisonData);
+        }
+
+        const citationPanel = document.getElementById("citation-panel");
+        if (
+          citationPanel &&
+          !citationPanel.classList.contains("hidden") &&
+          lastCitationInspectorState
+        ) {
+          if (lastCitationInspectorState.type === "obj") {
+            inspectCitationObj(
+              lastCitationInspectorState.citation,
+              lastCitationInspectorState.rawText,
+            );
+          } else if (lastCitationInspectorState.type === "raw") {
+            showCitationDetails(
+              lastCitationInspectorState.rawText,
+              lastCitationInspectorState.options,
+            );
+          }
+        }
+
+        const pdfModal = document.getElementById("pdf-viewer-modal");
+        if (pdfModal && !pdfModal.classList.contains("hidden")) {
+          updatePdfViewerControls();
+        }
+        refreshIcons();
+      }
+
+      function toggleLanguage() {
+        applyLanguage(currentLang === "vi" ? "en" : "vi", { persist: true });
+      }
 
       if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -1743,6 +2465,13 @@
       }
 
       async function parseApiError(res, fallbackMsg) {
+        if (res.status === 429) {
+          const retryAfter = (res.headers?.get("Retry-After") || "").trim();
+          if (retryAfter) {
+            return t("err.rate_limit_retry", { retry: retryAfter });
+          }
+          return t("err.rate_limit");
+        }
         try {
           const rawText = await res.text();
           if (!rawText) return `${fallbackMsg} (HTTP ${res.status})`;
@@ -1841,37 +2570,50 @@
         refreshIcons();
       }
 
+      function updateIndexedPapersCountBadge() {
+        const countEl = document.getElementById("indexed-papers-count");
+        if (!countEl) return;
+        const total = allPapers.length;
+        const readyCount = allPapers.filter((p) => p.status === "ready").length;
+
+        countEl.textContent = "";
+        const dot = document.createElement("span");
+        dot.className = `w-1.5 h-1.5 rounded-full ${
+          readyCount > 0 ? "bg-emerald-500" : "bg-zinc-400 dark:bg-zinc-500"
+        }`;
+        const lbl = document.createElement("span");
+        if (total === 0) {
+          lbl.textContent = t("papers.count_zero");
+        } else if (readyCount === total) {
+          lbl.textContent =
+            total === 1
+              ? t("papers.count_one")
+              : t("papers.count_many", { count: total });
+        } else {
+          lbl.textContent = t("papers.count_ready", {
+            ready: readyCount,
+            total,
+          });
+        }
+        countEl.appendChild(dot);
+        countEl.appendChild(lbl);
+      }
+
       function resetWorkspaceUI() {
         allPapers = [];
+        lastConversations = [];
         currentConversationId = null;
         lastComparisonData = null;
+        lastCitationInspectorState = null;
 
         const papersBody = document.getElementById("papers-table-body");
         if (papersBody) papersBody.textContent = "";
 
-        const countEl = document.getElementById("indexed-papers-count");
-        if (countEl) {
-          countEl.textContent = "";
-          const dot = document.createElement("span");
-          dot.className = "w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500";
-          const lbl = document.createElement("span");
-          lbl.textContent = "0 tài liệu";
-          countEl.appendChild(dot);
-          countEl.appendChild(lbl);
-        }
-
-        const convList = document.getElementById("conversation-list");
-        if (convList) {
-          convList.textContent = "";
-          const emptyDiv = document.createElement("div");
-          emptyDiv.className =
-            "px-2 py-6 text-center text-zinc-400 dark:text-zinc-600 text-xs";
-          emptyDiv.textContent = "Chưa có lịch sử phiên";
-          convList.appendChild(emptyDiv);
-        }
+        updateIndexedPapersCountBadge();
+        renderConversationsList([]);
 
         const convTitle = document.getElementById("current-conv-title");
-        if (convTitle) convTitle.textContent = "Phiên nghiên cứu mới";
+        if (convTitle) convTitle.textContent = t("conv.new");
 
         renderNewConversationEmptyState();
         closeCitationPanel();
@@ -1908,7 +2650,7 @@
       function setAuthenticatedSession(authData) {
         if (!authData || !authData.access_token) {
           clearSessionState();
-          openAuthModal("Phản hồi xác thực không hợp lệ.");
+          openAuthModal(t("auth.invalid_response"));
           return false;
         }
         accessToken = authData.access_token;
@@ -1982,7 +2724,7 @@
             return apiFetch(url, options, true);
           }
           clearSessionState();
-          openAuthModal("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+          openAuthModal(t("auth.session_expired"));
           res._sessionExpired = true;
         }
 
@@ -1991,13 +2733,16 @@
 
       async function formatAuthFailure(res, fallbackMsg) {
         if (res.status === 423) {
-          return "Tài khoản tạm thời bị khóa do đăng nhập sai nhiều lần. Vui lòng thử lại sau.";
+          return t("auth.locked");
         }
         if (res.status === 429) {
-          return "Quá nhiều yêu cầu xác thực (Rate limit). Vui lòng đợi một lát rồi thử lại.";
+          const retryAfter = (res.headers?.get("Retry-After") || "").trim();
+          return retryAfter
+            ? t("err.rate_limit_retry", { retry: retryAfter })
+            : t("err.rate_limit");
         }
         if (res.status === 401) {
-          return "Email hoặc mật khẩu không chính xác.";
+          return t("auth.bad_credentials");
         }
         return parseApiError(res, fallbackMsg);
       }
@@ -2011,7 +2756,7 @@
         const email = (emailEl?.value || "").trim();
         const password = passEl?.value || "";
         if (!email || !password) {
-          showAuthError("Vui lòng nhập đầy đủ email và mật khẩu.");
+          showAuthError(t("auth.missing_credentials"));
           return;
         }
 
@@ -2026,24 +2771,26 @@
             body: JSON.stringify({ email, password }),
           });
           if (!res.ok) {
-            const msg = await formatAuthFailure(res, "Đăng nhập thất bại");
+            const msg = await formatAuthFailure(res, t("auth.login_failed"));
             showAuthError(msg);
             return;
           }
           const data = await parseJsonSafe(res);
           if (!data) {
-            showAuthError("Phản hồi đăng nhập không hợp lệ từ máy chủ.");
+            showAuthError(t("err.server_invalid"));
             return;
           }
           if (setAuthenticatedSession(data)) {
             if (passEl) passEl.value = "";
             showToast(
-              `Xin chào, ${data.user?.full_name || data.user?.email || "Researcher"}!`,
+              t("auth.welcome", {
+                name: data.user?.full_name || data.user?.email || "Researcher",
+              }),
             );
             await Promise.all([loadConversations(), loadPapers()]);
           }
         } catch (err) {
-          showAuthError(`Lỗi kết nối máy chủ: ${err.message}`);
+          showAuthError(t("err.network", { msg: err.message }));
         } finally {
           if (submitBtn) submitBtn.disabled = false;
         }
@@ -2061,7 +2808,7 @@
         const password = passEl?.value || "";
 
         if (!email || !password) {
-          showAuthError("Vui lòng nhập email và mật khẩu.");
+          showAuthError(t("auth.missing_credentials"));
           return;
         }
         if (
@@ -2070,9 +2817,7 @@
           !/[a-z]/.test(password) ||
           !/[0-9]/.test(password)
         ) {
-          showAuthError(
-            "Mật khẩu phải có >= 10 ký tự, gồm chữ hoa, chữ thường và số.",
-          );
+          showAuthError(t("auth.password_policy"));
           return;
         }
 
@@ -2087,22 +2832,22 @@
             body: JSON.stringify({ full_name, email, password }),
           });
           if (!res.ok) {
-            const msg = await formatAuthFailure(res, "Đăng ký tài khoản thất bại");
+            const msg = await formatAuthFailure(res, t("auth.register_failed"));
             showAuthError(msg);
             return;
           }
           const data = await parseJsonSafe(res);
           if (!data) {
-            showAuthError("Phản hồi đăng nhập không hợp lệ từ máy chủ.");
+            showAuthError(t("err.server_invalid"));
             return;
           }
           if (setAuthenticatedSession(data)) {
             if (passEl) passEl.value = "";
-            showToast("Đã tạo tài khoản và đăng nhập thành công.");
+            showToast(t("auth.register_ok"));
             await Promise.all([loadConversations(), loadPapers()]);
           }
         } catch (err) {
-          showAuthError(`Lỗi kết nối máy chủ: ${err.message}`);
+          showAuthError(t("err.network", { msg: err.message }));
         } finally {
           if (submitBtn) submitBtn.disabled = false;
         }
@@ -2116,15 +2861,11 @@
         }
         clearSessionState();
         openAuthModal();
-        showToast("Đã đăng xuất khỏi phiên làm việc.");
+        showToast(t("auth.logged_out"));
       }
 
       async function handleLogoutAll() {
-        if (
-          !confirm(
-            "Đăng xuất khỏi TẤT CẢ thiết bị và thu hồi toàn bộ phiên đang hoạt động?",
-          )
-        ) {
+        if (!confirm(t("auth.logout_all_confirm"))) {
           return;
         }
         try {
@@ -2135,16 +2876,16 @@
           if (!res.ok) {
             const errMsg = await parseApiError(
               res,
-              "Không thể thu hồi tất cả phiên",
+              t("auth.logout_all_failed"),
             );
             showToast(errMsg, "error");
             return;
           }
           clearSessionState();
           openAuthModal();
-          showToast("Đã đăng xuất khỏi tất cả thiết bị.");
+          showToast(t("auth.logout_all_ok"));
         } catch (err) {
-          showToast(`Lỗi kết nối: ${err.message}`, "error");
+          showToast(t("err.conn", { msg: err.message }), "error");
         }
       }
 
@@ -2172,7 +2913,14 @@
       document.addEventListener("DOMContentLoaded", () => {
         const savedTheme = localStorage.getItem("theme");
         setTheme(savedTheme !== "light");
+        applyLanguage(currentLang, { persist: false });
 
+        document
+          .getElementById("lang-toggle-btn")
+          ?.addEventListener("click", toggleLanguage);
+        document
+          .getElementById("auth-lang-toggle-btn")
+          ?.addEventListener("click", toggleLanguage);
         document
           .getElementById("theme-toggle-btn")
           ?.addEventListener("click", toggleTheme);
@@ -2427,43 +3175,43 @@
         switch (status) {
           case "ready":
             return {
-              label: "Sẵn sàng",
+              label: t("papers.status_ready"),
               dotClass: "bg-emerald-500",
               badgeClass:
                 "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-              title: "Tài liệu đã lập chỉ mục đầy đủ",
+              title: t("papers.status_ready_title"),
             };
           case "processing":
             return {
-              label: "Đang xử lý",
+              label: t("papers.status_processing"),
               dotClass: "bg-amber-500 animate-pulse",
               badgeClass:
                 "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30",
-              title: "Đang xử lý lập chỉ mục",
+              title: t("papers.status_processing_title"),
             };
           case "no_text":
             return {
-              label: "Không có văn bản",
+              label: t("papers.status_no_text"),
               dotClass: "bg-amber-500",
               badgeClass:
                 "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30",
-              title: "PDF không có văn bản trích xuất được (cần OCR hoặc thử lập chỉ mục lại)",
+              title: t("papers.status_no_text_title"),
             };
           case "failed":
             return {
-              label: "Lỗi lập chỉ mục",
+              label: t("papers.status_failed"),
               dotClass: "bg-rose-500",
               badgeClass:
                 "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30",
-              title: "Lập chỉ mục thất bại — có thể bấm Re-index để thử lại",
+              title: t("papers.status_failed_title"),
             };
           default:
             return {
-              label: String(status || "Không xác định"),
+              label: String(status || t("papers.status_unknown")),
               dotClass: "bg-zinc-400",
               badgeClass:
                 "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700",
-              title: "Trạng thái tài liệu",
+              title: t("papers.status_unknown_title"),
             };
         }
       }
@@ -2484,20 +3232,135 @@
         return badge;
       }
 
+      function renderPapersTable() {
+        const tbody = document.getElementById("papers-table-body");
+        if (!tbody) return;
+        tbody.textContent = "";
+
+        if (allPapers.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 5;
+          td.className =
+            "p-8 text-center text-zinc-400 dark:text-zinc-500 font-mono text-xs";
+          td.textContent = t("papers.empty");
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+
+        allPapers.forEach((p) => {
+          const tr = document.createElement("tr");
+          tr.className =
+            "hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30 transition";
+
+          const tdTitle = document.createElement("td");
+          tdTitle.className =
+            "py-3 px-4 font-medium text-zinc-900 dark:text-zinc-100";
+          tdTitle.textContent = p.title || "Untitled";
+
+          const tdAuthors = document.createElement("td");
+          tdAuthors.className =
+            "py-3 px-4 text-zinc-500 dark:text-zinc-400";
+          tdAuthors.textContent =
+            Array.isArray(p.authors) && p.authors.length > 0
+              ? p.authors.join(", ")
+              : "—";
+
+          const tdPages = document.createElement("td");
+          tdPages.className =
+            "py-3 px-4 font-mono text-[12.5px] text-zinc-500 dark:text-zinc-400";
+          tdPages.textContent = `${p.total_pages ?? 0}p`;
+
+          const tdStatus = document.createElement("td");
+          tdStatus.className = "py-3 px-4";
+          const statusWrap = document.createElement("div");
+          statusWrap.className = "flex flex-col items-start gap-1";
+          statusWrap.appendChild(createStatusBadgeEl(p.status));
+          if (
+            p.status === "failed" ||
+            p.status === "no_text" ||
+            p.status === "processing"
+          ) {
+            const hint = document.createElement("span");
+            hint.className =
+              "text-[11px] text-zinc-500 dark:text-zinc-400 leading-tight";
+            hint.textContent =
+              p.status === "no_text"
+                ? t("papers.hint_no_text")
+                : p.status === "processing"
+                  ? t("papers.hint_processing")
+                  : t("papers.hint_failed");
+            statusWrap.appendChild(hint);
+          }
+          tdStatus.appendChild(statusWrap);
+
+          const tdActions = document.createElement("td");
+          tdActions.className = "py-3 px-4 text-right";
+          const actionGroup = document.createElement("div");
+          actionGroup.className = "inline-flex items-center gap-1.5";
+
+          const viewPdfBtn = document.createElement("button");
+          viewPdfBtn.type = "button";
+          viewPdfBtn.className =
+            "text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 p-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition";
+          viewPdfBtn.title = t("papers.open_pdf_title");
+          viewPdfBtn.appendChild(createIconEl("book-open", "w-4 h-4"));
+          viewPdfBtn.addEventListener("click", () =>
+            openPdfEvidenceViewer(p.id, p.title || "Untitled", 1, "", ""),
+          );
+          actionGroup.appendChild(viewPdfBtn);
+
+          if (
+            p.status === "failed" ||
+            p.status === "no_text" ||
+            p.status === "processing"
+          ) {
+            const reindexBtn = document.createElement("button");
+            reindexBtn.type = "button";
+            reindexBtn.className =
+              "px-2 py-1 rounded border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono text-[11px] transition inline-flex items-center gap-1 disabled:opacity-50";
+            reindexBtn.title = t("papers.reindex_title");
+            reindexBtn.appendChild(createIconEl("refresh-cw", "w-3 h-3"));
+            const reindexLabel = document.createElement("span");
+            reindexLabel.textContent = "Re-index";
+            reindexBtn.appendChild(reindexLabel);
+            reindexBtn.addEventListener("click", () =>
+              reindexPaper(p.id, reindexBtn),
+            );
+            actionGroup.appendChild(reindexBtn);
+          }
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className =
+            "text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 p-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition";
+          deleteBtn.title = t("papers.delete_title");
+          deleteBtn.appendChild(createIconEl("trash-2", "w-4 h-4"));
+          deleteBtn.addEventListener("click", () => deletePaper(p.id));
+          actionGroup.appendChild(deleteBtn);
+
+          tdActions.appendChild(actionGroup);
+
+          tr.appendChild(tdTitle);
+          tr.appendChild(tdAuthors);
+          tr.appendChild(tdPages);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdActions);
+          tbody.appendChild(tr);
+        });
+      }
+
       // Load All Papers
       async function loadPapers() {
         if (!accessToken) return;
         const tbody = document.getElementById("papers-table-body");
-        const countEl = document.getElementById("indexed-papers-count");
 
         try {
           const res = await apiFetch("/api/v1/papers");
           if (res._sessionExpired) return;
           if (!res.ok) {
-            const errMsg = await parseApiError(
-              res,
-              "Không thể tải danh sách tài liệu",
-            );
+            const errMsg = await parseApiError(res, t("papers.load_failed"));
             showToast(errMsg, "error");
             if (tbody) {
               tbody.textContent = "";
@@ -2506,7 +3369,7 @@
               td.colSpan = 5;
               td.className =
                 "p-8 text-center text-rose-600 dark:text-rose-400 font-mono text-xs";
-              td.textContent = `Lỗi tải tài liệu: ${errMsg}`;
+              td.textContent = t("papers.load_row_err", { msg: errMsg });
               tr.appendChild(td);
               tbody.appendChild(tr);
             }
@@ -2516,142 +3379,12 @@
           const papers = await parseJsonSafe(res);
           allPapers = Array.isArray(papers) ? papers : [];
 
-          const readyCount = allPapers.filter((p) => p.status === "ready").length;
-          if (countEl) {
-            countEl.textContent = "";
-            const dot = document.createElement("span");
-            dot.className = `w-1.5 h-1.5 rounded-full ${
-              readyCount > 0 ? "bg-emerald-500" : "bg-zinc-400"
-            }`;
-            const label = document.createElement("span");
-            label.textContent =
-              readyCount === allPapers.length
-                ? `${allPapers.length} tài liệu`
-                : `${readyCount}/${allPapers.length} sẵn sàng`;
-            countEl.appendChild(dot);
-            countEl.appendChild(label);
-          }
-
-          if (!tbody) return;
-          tbody.textContent = "";
-
-          if (allPapers.length === 0) {
-            const tr = document.createElement("tr");
-            const td = document.createElement("td");
-            td.colSpan = 5;
-            td.className =
-              "p-8 text-center text-zinc-400 dark:text-zinc-500 font-mono text-xs";
-            td.textContent =
-              "Chưa có tài liệu nào trong chỉ mục. Hãy tải file PDF lên hoặc bấm 'Nạp 15 bài mẫu'.";
-            tr.appendChild(td);
-            tbody.appendChild(tr);
-          } else {
-            allPapers.forEach((p) => {
-              const tr = document.createElement("tr");
-              tr.className =
-                "hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30 transition";
-
-              const tdTitle = document.createElement("td");
-              tdTitle.className =
-                "py-3 px-4 font-medium text-zinc-900 dark:text-zinc-100";
-              tdTitle.textContent = p.title || "Untitled";
-
-              const tdAuthors = document.createElement("td");
-              tdAuthors.className =
-                "py-3 px-4 text-zinc-500 dark:text-zinc-400";
-              tdAuthors.textContent =
-                Array.isArray(p.authors) && p.authors.length > 0
-                  ? p.authors.join(", ")
-                  : "—";
-
-              const tdPages = document.createElement("td");
-              tdPages.className =
-                "py-3 px-4 font-mono text-[12.5px] text-zinc-500 dark:text-zinc-400";
-              tdPages.textContent = `${p.total_pages ?? 0}p`;
-
-              const tdStatus = document.createElement("td");
-              tdStatus.className = "py-3 px-4";
-              const statusWrap = document.createElement("div");
-              statusWrap.className = "flex flex-col items-start gap-1";
-              statusWrap.appendChild(createStatusBadgeEl(p.status));
-              if (
-                p.status === "failed" ||
-                p.status === "no_text" ||
-                p.status === "processing"
-              ) {
-                const hint = document.createElement("span");
-                hint.className =
-                  "text-[11px] text-zinc-500 dark:text-zinc-400 leading-tight";
-                hint.textContent =
-                  p.status === "no_text"
-                    ? "Không có văn bản trích xuất được"
-                    : p.status === "processing"
-                      ? "Đang xử lý hoặc bị gián đoạn"
-                      : "Lỗi lập chỉ mục vector";
-                statusWrap.appendChild(hint);
-              }
-              tdStatus.appendChild(statusWrap);
-
-              const tdActions = document.createElement("td");
-              tdActions.className = "py-3 px-4 text-right";
-              const actionGroup = document.createElement("div");
-              actionGroup.className = "inline-flex items-center gap-1.5";
-
-              const viewPdfBtn = document.createElement("button");
-              viewPdfBtn.type = "button";
-              viewPdfBtn.className =
-                "text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 p-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition";
-              viewPdfBtn.title = "Mở PDF gốc";
-              viewPdfBtn.appendChild(createIconEl("book-open", "w-4 h-4"));
-              viewPdfBtn.addEventListener("click", () =>
-                openPdfEvidenceViewer(p.id, p.title || "Untitled", 1, "", ""),
-              );
-              actionGroup.appendChild(viewPdfBtn);
-
-              if (
-                p.status === "failed" ||
-                p.status === "no_text" ||
-                p.status === "processing"
-              ) {
-                const reindexBtn = document.createElement("button");
-                reindexBtn.type = "button";
-                reindexBtn.className =
-                  "px-2 py-1 rounded border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono text-[11px] transition inline-flex items-center gap-1 disabled:opacity-50";
-                reindexBtn.title = "Lập chỉ mục lại tài liệu";
-                reindexBtn.appendChild(createIconEl("refresh-cw", "w-3 h-3"));
-                const reindexLabel = document.createElement("span");
-                reindexLabel.textContent = "Re-index";
-                reindexBtn.appendChild(reindexLabel);
-                reindexBtn.addEventListener("click", () =>
-                  reindexPaper(p.id, reindexBtn),
-                );
-                actionGroup.appendChild(reindexBtn);
-              }
-
-              const deleteBtn = document.createElement("button");
-              deleteBtn.type = "button";
-              deleteBtn.className =
-                "text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 p-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition";
-              deleteBtn.title = "Xóa bài báo";
-              deleteBtn.appendChild(createIconEl("trash-2", "w-4 h-4"));
-              deleteBtn.addEventListener("click", () => deletePaper(p.id));
-              actionGroup.appendChild(deleteBtn);
-
-              tdActions.appendChild(actionGroup);
-
-              tr.appendChild(tdTitle);
-              tr.appendChild(tdAuthors);
-              tr.appendChild(tdPages);
-              tr.appendChild(tdStatus);
-              tr.appendChild(tdActions);
-              tbody.appendChild(tr);
-            });
-          }
-
+          updateIndexedPapersCountBadge();
+          renderPapersTable();
           refreshIcons();
         } catch (err) {
           console.error("Error loading papers:", err);
-          showToast("Lỗi kết nối khi tải danh sách tài liệu.", "error");
+          showToast(t("papers.load_net_err"), "error");
         }
       }
 
@@ -2664,7 +3397,7 @@
         const startTs = Date.now();
         const updateElapsedLabel = () => {
           const elapsedSec = Math.floor((Date.now() - startTs) / 1000);
-          if (label) label.textContent = `Đang nạp... (${elapsedSec}s)`;
+          if (label) label.textContent = t("papers.seeding", { sec: elapsedSec });
         };
         updateElapsedLabel();
         const timerId = setInterval(updateElapsedLabel, 1000);
@@ -2675,16 +3408,13 @@
           });
           if (res._sessionExpired) return;
           if (!res.ok) {
-            const errMsg = await parseApiError(
-              res,
-              "Không thể nạp bộ bài báo mẫu",
-            );
+            const errMsg = await parseApiError(res, t("papers.seed_failed"));
             showToast(errMsg, "error");
             return;
           }
           const data = await parseJsonSafe(res);
           if (!data || typeof data.seeded !== "number") {
-            showToast("Phản hồi nạp bài mẫu không hợp lệ từ máy chủ.", "error");
+            showToast(t("papers.seed_invalid"), "error");
             return;
           }
           await loadPapers();
@@ -2693,21 +3423,19 @@
           const totalCount = Number(data.total_papers ?? seededCount);
           if (seededCount > 0) {
             showToast(
-              `Đã nạp mới ${seededCount} bài báo mẫu (tổng ${totalCount} bài)`,
+              t("papers.seed_ok", { seeded: seededCount, total: totalCount }),
             );
           } else if (seededCount === 0 && skippedCount > 0) {
-            showToast(
-              "Tất cả 15 bài báo mẫu đã có sẵn trong workspace của bạn",
-            );
+            showToast(t("papers.seed_exists"));
           } else {
-            showToast("Không có bài báo mẫu mới nào được nạp.", "error");
+            showToast(t("papers.seed_none"), "error");
           }
         } catch (err) {
-          showToast(`Lỗi khi nạp bài mẫu: ${err.message}`, "error");
+          showToast(t("papers.seed_err", { msg: err.message }), "error");
         } finally {
           clearInterval(timerId);
           if (btn) btn.disabled = false;
-          if (label) label.textContent = "Nạp 15 bài mẫu";
+          if (label) label.textContent = t("papers.seed_btn");
         }
       }
 
@@ -2721,10 +3449,7 @@
           );
           if (res._sessionExpired) return;
           if (!res.ok) {
-            const errMsg = await parseApiError(
-              res,
-              "Không thể lập chỉ mục lại tài liệu",
-            );
+            const errMsg = await parseApiError(res, t("papers.reindex_failed"));
             showToast(errMsg, "error");
             await loadPapers();
             return;
@@ -2732,17 +3457,14 @@
           const updated = await parseJsonSafe(res);
           await loadPapers();
           if (updated && updated.status === "no_text") {
-            showToast(
-              "Tài liệu vẫn không trích xuất được văn bản.",
-              "error",
-            );
+            showToast(t("papers.reindex_no_text"), "error");
           } else if (updated && updated.status === "failed") {
-            showToast("Lập chỉ mục lại thất bại.", "error");
+            showToast(t("papers.reindex_err_status"), "error");
           } else {
-            showToast("Đã lập chỉ mục lại tài liệu thành công.");
+            showToast(t("papers.reindex_ok"));
           }
         } catch (err) {
-          showToast(`Lỗi khi lập chỉ mục lại: ${err.message}`, "error");
+          showToast(t("papers.reindex_err", { msg: err.message }), "error");
         } finally {
           if (btnEl) btnEl.disabled = false;
         }
@@ -2751,7 +3473,7 @@
       // Upload Paper
       async function handleFileUpload(file) {
         if (!file || !file.name.toLowerCase().endsWith(".pdf")) {
-          showToast("Vui lòng chỉ chọn tệp định dạng PDF.", "error");
+          showToast(t("papers.only_pdf"), "error");
           return;
         }
         const progress = document.getElementById("upload-progress");
@@ -2767,37 +3489,40 @@
           });
           if (res._sessionExpired) return;
           if (!res.ok) {
-            const errMsg = await parseApiError(res, "Không thể tải lên tệp PDF");
+            const errMsg = await parseApiError(res, t("papers.upload_failed"));
             throw new Error(errMsg);
           }
           const paper = await parseJsonSafe(res);
           await loadPapers();
           if (!paper || !paper.status) {
             showToast(
-              `Đã tải lên ${file.name} nhưng không rõ trạng thái chỉ mục.`,
+              t("papers.upload_unknown", { name: file.name }),
               "error",
             );
           } else if (paper.status === "ready") {
-            showToast(`Đã lập chỉ mục: ${file.name}`);
+            showToast(t("papers.upload_ready", { name: file.name }));
           } else if (paper.status === "no_text") {
             showToast(
-              `Đã lưu ${file.name} nhưng không trích xuất được văn bản.`,
+              t("papers.upload_no_text", { name: file.name }),
               "error",
             );
           } else if (paper.status === "processing") {
-            showToast(
-              `Đã tải lên ${file.name} — đang xử lý lập chỉ mục.`,
-            );
+            showToast(t("papers.upload_processing", { name: file.name }));
           } else if (paper.status === "failed") {
             showToast(
-              `Tải lên ${file.name} nhưng lập chỉ mục thất bại.`,
+              t("papers.upload_status_failed", { name: file.name }),
               "error",
             );
           } else {
-            showToast(`Đã tải lên ${file.name} (trạng thái: ${paper.status}).`);
+            showToast(
+              t("papers.upload_other", {
+                name: file.name,
+                status: paper.status,
+              }),
+            );
           }
         } catch (err) {
-          showToast(`Lỗi tải lên: ${err.message}`, "error");
+          showToast(t("papers.upload_err", { msg: err.message }), "error");
         } finally {
           progress.classList.add("hidden");
           const fileInput = document.getElementById("file-input");
@@ -2816,11 +3541,7 @@
       }
 
       async function deletePaper(paperId) {
-        if (
-          !confirm(
-            "Xác nhận xóa tài liệu này và toàn bộ vector liên quan khỏi chỉ mục?",
-          )
-        ) {
+        if (!confirm(t("papers.delete_confirm"))) {
           return;
         }
         try {
@@ -2830,7 +3551,7 @@
           );
           if (res._sessionExpired) return;
           if (!res.ok) {
-            const errMsg = await parseApiError(res, "Không thể xóa tài liệu");
+            const errMsg = await parseApiError(res, t("papers.delete_failed"));
             showToast(errMsg, "error");
             return;
           }
@@ -2855,108 +3576,105 @@
           await loadPapers();
           renderCompareChecklist();
           if (data && data.file_cleanup_warning) {
-            showToast(
-              "Đã xóa chỉ mục tài liệu (lưu ý: tệp PDF vật lý chưa thể xóa).",
-            );
+            showToast(t("papers.delete_warn"));
           } else {
-            showToast("Đã xóa tài liệu khỏi chỉ mục.");
+            showToast(t("papers.delete_ok"));
           }
         } catch (err) {
-          showToast(`Lỗi khi xóa tài liệu: ${err.message}`, "error");
+          showToast(t("papers.delete_err", { msg: err.message }), "error");
         }
       }
 
       // Conversations Management
+      function renderConversationsList(convs) {
+        const container = document.getElementById("conversation-list");
+        if (!container) return;
+        container.textContent = "";
+
+        if (!Array.isArray(convs) || convs.length === 0) {
+          const emptyDiv = document.createElement("div");
+          emptyDiv.className =
+            "px-2 py-6 text-center text-zinc-400 dark:text-zinc-600 text-xs";
+          emptyDiv.textContent = t("conv.empty");
+          container.appendChild(emptyDiv);
+          return;
+        }
+
+        convs.forEach((c) => {
+          const isActive = c.id === currentConversationId;
+          const row = document.createElement("div");
+          row.className = `group flex items-center justify-between px-2.5 py-1.5 rounded-md cursor-pointer transition ${
+            isActive
+              ? "bg-zinc-200/80 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-medium"
+              : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/40 dark:hover:bg-zinc-800/40 hover:text-zinc-900 dark:hover:text-zinc-200"
+          }`;
+          row.addEventListener("click", () => selectConversation(c.id));
+
+          const titleWrap = document.createElement("div");
+          titleWrap.className = "flex items-center gap-2 truncate";
+          const dot = document.createElement("span");
+          dot.className = `w-1 h-1 rounded-full flex-shrink-0 ${
+            isActive
+              ? "bg-zinc-900 dark:bg-zinc-100"
+              : "bg-zinc-400 dark:bg-zinc-600"
+          }`;
+          const titleSpan = document.createElement("span");
+          titleSpan.className = "truncate";
+          titleSpan.textContent = c.title || t("conv.default_title");
+          titleWrap.appendChild(dot);
+          titleWrap.appendChild(titleSpan);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className =
+            "opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-rose-500 p-0.5 transition";
+          delBtn.title = t("conv.delete_title");
+          delBtn.appendChild(createIconEl("x", "w-3.5 h-3.5"));
+          delBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            deleteConversation(c.id);
+          });
+
+          row.appendChild(titleWrap);
+          row.appendChild(delBtn);
+          container.appendChild(row);
+        });
+      }
+
       async function loadConversations() {
         if (!accessToken) return;
-        const container = document.getElementById("conversation-list");
         try {
           const res = await apiFetch("/api/v1/conversations");
           if (res._sessionExpired) return;
           if (!res.ok) {
-            const errMsg = await parseApiError(
-              res,
-              "Không thể tải lịch sử phiên",
-            );
+            const errMsg = await parseApiError(res, t("conv.load_failed"));
             showToast(errMsg, "error");
             return;
           }
           const convs = await parseJsonSafe(res);
-          if (!container) return;
-          container.textContent = "";
-
-          if (!Array.isArray(convs) || convs.length === 0) {
-            const emptyDiv = document.createElement("div");
-            emptyDiv.className =
-              "px-2 py-6 text-center text-zinc-400 dark:text-zinc-600 text-xs";
-            emptyDiv.textContent = "Chưa có lịch sử phiên";
-            container.appendChild(emptyDiv);
-            return;
-          }
-
-          convs.forEach((c) => {
-            const isActive = c.id === currentConversationId;
-            const row = document.createElement("div");
-            row.className = `group flex items-center justify-between px-2.5 py-1.5 rounded-md cursor-pointer transition ${
-              isActive
-                ? "bg-zinc-200/80 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-medium"
-                : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/40 dark:hover:bg-zinc-800/40 hover:text-zinc-900 dark:hover:text-zinc-200"
-            }`;
-            row.addEventListener("click", () => selectConversation(c.id));
-
-            const titleWrap = document.createElement("div");
-            titleWrap.className = "flex items-center gap-2 truncate";
-            const dot = document.createElement("span");
-            dot.className = `w-1 h-1 rounded-full flex-shrink-0 ${
-              isActive
-                ? "bg-zinc-900 dark:bg-zinc-100"
-                : "bg-zinc-400 dark:bg-zinc-600"
-            }`;
-            const titleSpan = document.createElement("span");
-            titleSpan.className = "truncate";
-            titleSpan.textContent = c.title || "Phiên nghiên cứu";
-            titleWrap.appendChild(dot);
-            titleWrap.appendChild(titleSpan);
-
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className =
-              "opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-rose-500 p-0.5 transition";
-            delBtn.title = "Xóa phiên làm việc";
-            delBtn.appendChild(createIconEl("x", "w-3.5 h-3.5"));
-            delBtn.addEventListener("click", (event) => {
-              event.stopPropagation();
-              deleteConversation(c.id);
-            });
-
-            row.appendChild(titleWrap);
-            row.appendChild(delBtn);
-            container.appendChild(row);
-          });
-
+          lastConversations = Array.isArray(convs) ? convs : [];
+          renderConversationsList(lastConversations);
           refreshIcons();
         } catch (err) {
           console.error(err);
-          showToast("Lỗi kết nối khi tải danh sách phiên.", "error");
+          showToast(t("conv.load_net_err"), "error");
         }
       }
 
-      const QUICK_STARTER_PROMPTS = [
-        {
-          code: "TỔNG HỢP PHƯƠNG PHÁP",
-          prompt:
-            "Những phương pháp nào được sử dụng để phát hiện bệnh trên lá cây?",
-          label:
-            "Tổng hợp các phương pháp Deep Learning phát hiện bệnh trên lá cây",
-        },
-        {
-          code: "ĐỐI CHIẾU THỰC NGHIỆM",
-          prompt:
-            "So sánh kiến trúc và kết quả accuracy của ResNet và ViT?",
-          label:
-            "Đối chiếu kiến trúc và chỉ số Accuracy giữa ResNet và Vision Transformer",
-        },
-      ];
+      function getQuickStarterPrompts() {
+        return [
+          {
+            code: t("starter.1.code"),
+            prompt: t("starter.1.prompt"),
+            label: t("starter.1.label"),
+          },
+          {
+            code: t("starter.2.code"),
+            prompt: t("starter.2.prompt"),
+            label: t("starter.2.label"),
+          },
+        ];
+      }
 
       function renderNewConversationEmptyState() {
         const messagesDiv = document.getElementById("chat-messages");
@@ -2964,6 +3682,7 @@
         messagesDiv.textContent = "";
 
         const wrap = document.createElement("div");
+        wrap.id = "chat-empty-state";
         wrap.className = "max-w-2xl mx-auto my-6";
 
         const header = document.createElement("div");
@@ -2973,18 +3692,17 @@
         const eyebrow = document.createElement("div");
         eyebrow.className =
           "font-mono text-[12.5px] uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2";
-        eyebrow.textContent = "Scientific Literature Synthesis";
+        eyebrow.textContent = t("chat.empty_eyebrow");
 
         const h3 = document.createElement("h3");
         h3.className =
           "font-serif text-2xl font-normal text-zinc-900 dark:text-zinc-100 tracking-tight mb-2";
-        h3.textContent = "Truy vấn và đối chiếu dẫn chứng học thuật";
+        h3.textContent = t("chat.empty_title");
 
         const desc = document.createElement("p");
         desc.className =
           "text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-xl";
-        desc.textContent =
-          "Hệ thống phân tích cấu trúc PDF hai cột, phân đoạn theo đề mục (Section-aware Chunking) và đối chiếu chéo qua mô hình Reranker trước khi trích xuất câu trả lời kèm số trang gốc.";
+        desc.textContent = t("chat.empty_desc");
 
         header.appendChild(eyebrow);
         header.appendChild(h3);
@@ -2997,13 +3715,13 @@
         const startersHeading = document.createElement("div");
         startersHeading.className =
           "font-mono text-[11.5px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-2";
-        startersHeading.textContent = "Mẫu truy vấn nghiên cứu";
+        startersHeading.textContent = t("chat.starters_heading");
         startersSection.appendChild(startersHeading);
 
         const grid = document.createElement("div");
         grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2.5";
 
-        QUICK_STARTER_PROMPTS.forEach((item) => {
+        getQuickStarterPrompts().forEach((item) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.setAttribute("data-quick-prompt", item.prompt);
@@ -3046,8 +3764,7 @@
 
       function startNewConversation() {
         currentConversationId = null;
-        document.getElementById("current-conv-title").textContent =
-          "Phiên nghiên cứu mới";
+        document.getElementById("current-conv-title").textContent = t("conv.new");
         renderNewConversationEmptyState();
         closeCitationPanel();
         loadConversations();
@@ -3061,21 +3778,18 @@
           );
           if (res._sessionExpired) return;
           if (!res.ok) {
-            const errMsg = await parseApiError(
-              res,
-              "Không thể tải nội dung phiên làm việc",
-            );
+            const errMsg = await parseApiError(res, t("conv.open_failed"));
             showToast(errMsg, "error");
             return;
           }
           const data = await parseJsonSafe(res);
           if (!data) {
-            showToast("Phản hồi phiên làm việc không hợp lệ.", "error");
+            showToast(t("conv.invalid"), "error");
             return;
           }
           currentConversationId = id;
           document.getElementById("current-conv-title").textContent =
-            data.conversation?.title || "Phiên nghiên cứu";
+            data.conversation?.title || t("conv.default_title");
           const messagesDiv = document.getElementById("chat-messages");
           messagesDiv.textContent = "";
           closeCitationPanel();
@@ -3087,12 +3801,12 @@
           });
           loadConversations();
         } catch (err) {
-          showToast(`Lỗi khi mở phiên làm việc: ${err.message}`, "error");
+          showToast(t("conv.open_err", { msg: err.message }), "error");
         }
       }
 
       async function deleteConversation(id) {
-        if (!confirm("Xóa phiên làm việc này?")) return;
+        if (!confirm(t("conv.delete_confirm"))) return;
         try {
           const res = await apiFetch(
             `/api/v1/conversations/${encodeURIComponent(id)}`,
@@ -3100,10 +3814,7 @@
           );
           if (res._sessionExpired) return;
           if (!res.ok) {
-            const errMsg = await parseApiError(
-              res,
-              "Không thể xóa phiên làm việc",
-            );
+            const errMsg = await parseApiError(res, t("conv.delete_failed"));
             showToast(errMsg, "error");
             return;
           }
@@ -3112,9 +3823,9 @@
           } else {
             loadConversations();
           }
-          showToast("Đã xóa phiên làm việc.");
+          showToast(t("conv.deleted"));
         } catch (err) {
-          showToast(`Lỗi khi xóa phiên làm việc: ${err.message}`, "error");
+          showToast(t("conv.delete_err", { msg: err.message }), "error");
         }
       }
 
@@ -3127,6 +3838,10 @@
         const sendBtn = document.getElementById("send-btn");
         const query = input.value.trim();
         if (!query) return;
+
+        if (document.getElementById("chat-empty-state")) {
+          document.getElementById("chat-messages").textContent = "";
+        }
 
         isSendingChat = true;
         if (sendBtn) sendBtn.disabled = true;
@@ -3142,8 +3857,7 @@
           "font-mono text-[12.5px] text-zinc-500 dark:text-zinc-400 flex items-center gap-2";
         loadingInner.appendChild(createIconEl("loader", "w-4 h-4 animate-spin"));
         const loadingText = document.createElement("span");
-        loadingText.textContent =
-          "Đang tìm kiếm dẫn chứng và tổng hợp câu trả lời...";
+        loadingText.textContent = t("chat.loading");
         loadingInner.appendChild(loadingText);
         loadingEl.appendChild(loadingInner);
 
@@ -3169,12 +3883,12 @@
           }
 
           if (!res.ok) {
-            const errMsg = await parseApiError(res, "Truy vấn thất bại");
+            const errMsg = await parseApiError(res, t("chat.failed"));
             loadingEl.remove();
             showToast(errMsg, "error");
             appendMessageUI(
               "assistant",
-              `Không thể hoàn tất truy vấn: ${errMsg}`,
+              t("chat.failed_msg", { msg: errMsg }),
               [],
               {
                 metadata: { faithfulness: "Not Applicable" },
@@ -3186,7 +3900,7 @@
 
           const data = await parseJsonSafe(res);
           if (!data) {
-            throw new Error("Phản hồi máy chủ không hợp lệ.");
+            throw new Error(t("err.server_invalid"));
           }
           loadingEl.remove();
 
@@ -3199,10 +3913,10 @@
           loadConversations();
         } catch (err) {
           loadingEl.remove();
-          showToast(`Lỗi kết nối: ${err.message}`, "error");
+          showToast(t("err.conn", { msg: err.message }), "error");
           appendMessageUI(
             "assistant",
-            `Không thể hoàn tất truy vấn do lỗi kết nối: ${err.message}`,
+            t("chat.conn_failed_msg", { msg: err.message }),
             [],
             {
               metadata: { faithfulness: "Not Applicable" },
@@ -3225,7 +3939,7 @@
       function getFaithfulnessConfig(faithfulness, options = {}) {
         if (options.isError) {
           return {
-            label: "Error",
+            label: t("chat.faith_error"),
             dotClass: "bg-rose-500",
             badgeClass:
               "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30",
@@ -3281,7 +3995,7 @@
               const lowerContent = contentText.toLowerCase();
               if (lowerContent.includes("chế độ trích xuất cục bộ")) {
                 return {
-                  label: "Trích xuất cục bộ (đã lưu)",
+                  label: t("chat.faith_saved_extractive"),
                   dotClass: "bg-sky-500",
                   badgeClass:
                     "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30",
@@ -3289,7 +4003,7 @@
               }
               if (lowerContent.includes("không tìm thấy tài liệu liên quan")) {
                 return {
-                  label: "Không có dữ liệu (đã lưu)",
+                  label: t("chat.faith_saved_nodata"),
                   dotClass: "bg-zinc-400",
                   badgeClass:
                     "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700",
@@ -3297,13 +4011,13 @@
               }
               return options.citationsCount > 0
                 ? {
-                    label: "Đã lưu · Có dẫn chứng",
+                    label: t("chat.faith_saved_cited"),
                     dotClass: "bg-emerald-500",
                     badgeClass:
                       "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700",
                   }
                 : {
-                    label: "Đã lưu",
+                    label: t("chat.faith_saved"),
                     dotClass: "bg-zinc-400",
                     badgeClass:
                       "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700",
@@ -3625,9 +4339,11 @@
             span.dataset.citationText = rawCit;
             if (matchedIdx >= 0) {
               span.dataset.citationIdx = String(matchedIdx);
-              span.title = `Nguồn đã xác minh: ${matchedCit.paper_title || "Tài liệu"}`;
+              span.title = t("chat.cit_verified_tip", {
+                title: matchedCit.paper_title || t("pdf.default_doc_title"),
+              });
             } else {
-              span.title = "Trích dẫn chưa được xác minh nguồn gốc";
+              span.title = t("chat.cit_unverified_tip");
             }
             span.textContent = `[${rawCit}]`;
 
@@ -3682,7 +4398,8 @@
           const tagSpan = document.createElement("span");
           tagSpan.className =
             "text-[10.5px] px-1.5 py-0.2 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400";
-          tagSpan.textContent = "Chưa trích dẫn";
+          tagSpan.setAttribute("data-i18n", "chat.uncited");
+          tagSpan.textContent = t("chat.uncited");
           btn.appendChild(tagSpan);
         }
 
@@ -3712,7 +4429,8 @@
           const roleLabel = document.createElement("span");
           roleLabel.className =
             "font-mono text-[11.5px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500";
-          roleLabel.textContent = "CÂU HỎI NGHIÊN CỨU";
+          roleLabel.setAttribute("data-i18n", "chat.role_user");
+          roleLabel.textContent = t("chat.role_user");
           metaRow.appendChild(roleLabel);
 
           const body = document.createElement("div");
@@ -3729,7 +4447,7 @@
 
         const card = document.createElement("div");
         card.className =
-          "max-w-3xl mx-auto bg-white dark:bg-surface-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-lg p-5 panel-surface";
+          "max-w-3xl mx-auto bg-white dark:bg-surface-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-lg p-4 sm:p-5 panel-surface";
 
         // Card Header
         const header = document.createElement("div");
@@ -3742,7 +4460,8 @@
         const titleBadge = document.createElement("span");
         titleBadge.className =
           "font-mono text-[11.5px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500";
-        titleBadge.textContent = "KẾT QUẢ TỔNG HỢP";
+        titleBadge.setAttribute("data-i18n", "chat.role_assistant");
+        titleBadge.textContent = t("chat.role_assistant");
         headerLeft.appendChild(titleBadge);
 
         const faithCfg = getFaithfulnessConfig(metadata.faithfulness, {
@@ -3767,7 +4486,9 @@
           const citCount = document.createElement("span");
           citCount.className =
             "font-mono text-[11.5px] text-zinc-400 dark:text-zinc-500";
-          citCount.textContent = `${citations.length} dẫn chứng xác minh`;
+          citCount.textContent = t("chat.citations_verified_count", {
+            count: citations.length,
+          });
           header.appendChild(citCount);
         }
 
@@ -3797,8 +4518,8 @@
             "font-mono text-[11px] uppercase tracking-wider font-medium flex items-center gap-1.5";
           warnTitle.appendChild(createIconEl("alert-triangle", "w-3.5 h-3.5"));
           const warnLabel = document.createElement("span");
-          warnLabel.textContent =
-            "Trích dẫn chưa được xác minh (Unresolved Citations)";
+          warnLabel.setAttribute("data-i18n", "chat.unresolved_title");
+          warnLabel.textContent = t("chat.unresolved_title");
           warnTitle.appendChild(warnLabel);
           warnBox.appendChild(warnTitle);
 
@@ -3831,7 +4552,8 @@
           const dot = document.createElement("span");
           dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500";
           const headingText = document.createElement("span");
-          headingText.textContent = "Dẫn chứng đã xác minh (Verified Citations)";
+          headingText.setAttribute("data-i18n", "chat.verified_title");
+          headingText.textContent = t("chat.verified_title");
           citHeading.appendChild(dot);
           citHeading.appendChild(headingText);
 
@@ -3862,12 +4584,15 @@
             createIconEl("layers", "w-3.5 h-3.5 text-zinc-400"),
           );
           const summaryText = document.createElement("span");
-          summaryText.textContent = `Tài liệu tham khảo đã truy xuất (chưa được trích dẫn trực tiếp) · ${retrievedSources.length}`;
+          summaryText.textContent = t("chat.retrieved_title", {
+            count: retrievedSources.length,
+          });
           summaryLeft.appendChild(summaryText);
 
           const summaryHint = document.createElement("span");
           summaryHint.className = "text-[11px] text-zinc-400 dark:text-zinc-500";
-          summaryHint.textContent = "Mở rộng";
+          summaryHint.setAttribute("data-i18n", "chat.expand");
+          summaryHint.textContent = t("chat.expand");
 
           summary.appendChild(summaryLeft);
           summary.appendChild(summaryHint);
@@ -3906,6 +4631,11 @@
       }
 
       function showCitationDetails(rawCitText, options = {}) {
+        lastCitationInspectorState = {
+          type: "raw",
+          rawText: rawCitText,
+          options,
+        };
         const detail = document.getElementById("citation-detail");
         prepareViewportForCitationPanel();
         detail.textContent = "";
@@ -3916,7 +4646,7 @@
         const headerLabel = document.createElement("span");
         headerLabel.className =
           "font-mono text-[11.5px] text-zinc-400 uppercase tracking-wider block mb-1";
-        headerLabel.textContent = "Dẫn chứng nội văn";
+        headerLabel.textContent = t("inspector.inline_label");
         const headerValue = document.createElement("p");
         headerValue.className =
           "font-mono text-xs font-medium text-zinc-900 dark:text-zinc-100 break-words";
@@ -3929,7 +4659,7 @@
         const statusLabel = document.createElement("span");
         statusLabel.className =
           "font-mono text-[11.5px] text-zinc-400 uppercase tracking-wider block";
-        statusLabel.textContent = "Kiểm chứng Faithfulness";
+        statusLabel.textContent = t("inspector.faithfulness_label");
 
         const statusBox = document.createElement("div");
         statusBox.className =
@@ -3941,12 +4671,12 @@
         msgWrap.className = "space-y-1";
         const title = document.createElement("div");
         title.className = "font-mono font-semibold text-[11.5px]";
-        title.textContent = "Trích dẫn chưa xác minh được trong tài liệu";
+        title.textContent = t("inspector.unverified_title");
         const desc = document.createElement("p");
         desc.className = "leading-relaxed";
         desc.textContent = options.isUnresolved
-          ? "Không tìm thấy đoạn văn bản gốc (chunk) nào khớp xác thực với trích dẫn này trong tập tài liệu đã truy xuất."
-          : "Trích dẫn này chưa được liên kết với một đoạn văn bản đã xác minh.";
+          ? t("inspector.unverified_desc_unresolved")
+          : t("inspector.unverified_desc_unlinked");
         msgWrap.appendChild(title);
         msgWrap.appendChild(desc);
         statusBox.appendChild(dot);
@@ -3961,6 +4691,11 @@
       }
 
       function inspectCitationObj(c, matchedRawText = null) {
+        lastCitationInspectorState = {
+          type: "obj",
+          citation: c,
+          rawText: matchedRawText,
+        };
         const detail = document.getElementById("citation-detail");
         prepareViewportForCitationPanel();
         detail.textContent = "";
@@ -3980,8 +4715,8 @@
         const badgeLabel = document.createElement("span");
         badgeLabel.className = "font-mono text-[11.5px]";
         badgeLabel.textContent = isVerified
-          ? "Verified Citation · Khớp Vector Chunk gốc"
-          : "Retrieved Context · Chưa được trích dẫn trực tiếp";
+          ? t("inspector.verified_badge")
+          : t("inspector.retrieved_badge");
         badgeBox.appendChild(badgeDot);
         badgeBox.appendChild(badgeLabel);
         wrap.appendChild(badgeBox);
@@ -3993,7 +4728,7 @@
           const refLabel = document.createElement("span");
           refLabel.className =
             "font-mono text-[11px] text-zinc-400 uppercase block mb-0.5";
-          refLabel.textContent = "Inline Citation";
+          refLabel.textContent = t("inspector.inline_citation");
           const refVal = document.createElement("span");
           refVal.className =
             "font-mono text-xs text-zinc-800 dark:text-zinc-200 break-words";
@@ -4009,11 +4744,11 @@
         const titleLabel = document.createElement("span");
         titleLabel.className =
           "font-mono text-[11.5px] text-zinc-400 uppercase tracking-wider block mb-1";
-        titleLabel.textContent = "Tài liệu nguồn";
+        titleLabel.textContent = t("inspector.source_doc");
         const titleVal = document.createElement("p");
         titleVal.className =
           "font-serif text-sm font-medium text-zinc-900 dark:text-zinc-100 leading-snug";
-        titleVal.textContent = c.paper_title || "Tài liệu";
+        titleVal.textContent = c.paper_title || t("pdf.default_doc_title");
         titleCard.appendChild(titleLabel);
         titleCard.appendChild(titleVal);
         wrap.appendChild(titleCard);
@@ -4026,7 +4761,7 @@
           "p-2.5 bg-zinc-50 dark:bg-surface-950 rounded-md border border-zinc-200/80 dark:border-zinc-800";
         const secLbl = document.createElement("span");
         secLbl.className = "font-mono text-[11.5px] text-zinc-400 block";
-        secLbl.textContent = "SECTION";
+        secLbl.textContent = t("inspector.section");
         const secVal = document.createElement("span");
         secVal.className =
           "font-mono text-xs font-medium text-zinc-800 dark:text-zinc-200 break-words";
@@ -4039,15 +4774,15 @@
           "p-2.5 bg-zinc-50 dark:bg-surface-950 rounded-md border border-zinc-200/80 dark:border-zinc-800";
         const locLbl = document.createElement("span");
         locLbl.className = "font-mono text-[11.5px] text-zinc-400 block";
-        locLbl.textContent = "LOCATION";
+        locLbl.textContent = t("inspector.location");
         const locVal = document.createElement("span");
         locVal.className =
           "font-mono text-xs font-medium text-zinc-800 dark:text-zinc-200";
         const pageNum = c.page ?? c.page_start ?? 1;
         locVal.textContent =
           c.page_end && c.page_end !== pageNum
-            ? `Pages ${pageNum}–${c.page_end}`
-            : `Page ${pageNum}`;
+            ? t("inspector.pages_range", { start: pageNum, end: c.page_end })
+            : t("inspector.page_single", { page: pageNum });
         locBox.appendChild(locLbl);
         locBox.appendChild(locVal);
 
@@ -4061,7 +4796,7 @@
             "p-2.5 bg-zinc-50 dark:bg-surface-950 rounded-md border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between";
           const scoreLbl = document.createElement("span");
           scoreLbl.className = "font-mono text-[11.5px] text-zinc-400";
-          scoreLbl.textContent = "RELEVANCE SCORE";
+          scoreLbl.textContent = t("inspector.relevance");
           const scoreVal = document.createElement("span");
           scoreVal.className =
             "font-mono text-xs font-medium text-zinc-800 dark:text-zinc-200";
@@ -4075,7 +4810,7 @@
         const passageLbl = document.createElement("span");
         passageLbl.className =
           "font-mono text-[11.5px] text-zinc-400 uppercase tracking-wider block mb-1.5";
-        passageLbl.textContent = "Đoạn văn bản gốc (Extracted Passage)";
+        passageLbl.textContent = t("inspector.passage");
         const passageBox = document.createElement("div");
         passageBox.className =
           "p-3 bg-zinc-50 dark:bg-surface-950 rounded-md border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-serif text-sm leading-relaxed max-h-80 overflow-y-auto whitespace-pre-wrap";
@@ -4091,12 +4826,12 @@
             "w-full py-2 px-3 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-medium flex items-center justify-center gap-2 transition";
           openPdfBtn.appendChild(createIconEl("file-search", "w-3.5 h-3.5"));
           const btnLbl = document.createElement("span");
-          btnLbl.textContent = `Mở PDF gốc (Trang ${pageNum})`;
+          btnLbl.textContent = t("inspector.open_pdf", { page: pageNum });
           openPdfBtn.appendChild(btnLbl);
           openPdfBtn.addEventListener("click", () =>
             openPdfEvidenceViewer(
               c.paper_id,
-              c.paper_title || "Tài liệu",
+              c.paper_title || t("pdf.default_doc_title"),
               pageNum,
               c.chunk_text || "",
               c.section || "",
@@ -4110,6 +4845,7 @@
       }
 
       function closeCitationPanel() {
+        lastCitationInspectorState = null;
         document.getElementById("citation-panel")?.classList.add("hidden");
         document.getElementById("resize-citation-handle")?.classList.add("hidden");
       }
@@ -4181,7 +4917,7 @@
 
         const phrases = buildHighlightPhrases(chunkText);
         if (phrases.length === 0) {
-          if (statusEl) statusEl.textContent = "Đang xem trang gốc";
+          if (statusEl) statusEl.textContent = t("pdf.viewing_page");
           return 0;
         }
 
@@ -4190,7 +4926,7 @@
           const items = Array.isArray(textContent.items) ? textContent.items : [];
           if (items.length === 0) {
             if (statusEl) {
-              statusEl.textContent = "Không có lớp văn bản trên trang này";
+              statusEl.textContent = t("pdf.no_text_layer");
             }
             return 0;
           }
@@ -4272,13 +5008,13 @@
           if (statusEl) {
             statusEl.textContent =
               matchedIndices.size > 0
-                ? `Đã tô sáng ${matchedIndices.size} cụm từ khớp dẫn chứng`
-                : "Không khớp trực tiếp trên trang này — đối chiếu snippet bên dưới";
+                ? t("pdf.highlighted_count", { count: matchedIndices.size })
+                : t("pdf.no_direct_match");
           }
           return matchedIndices.size;
         } catch (err) {
           console.warn("PDF highlight error:", err);
-          if (statusEl) statusEl.textContent = "Đang hiển thị trang PDF";
+          if (statusEl) statusEl.textContent = t("pdf.render_page");
           return 0;
         }
       }
@@ -4291,7 +5027,10 @@
         const dlBtn = document.getElementById("pdf-download-btn");
 
         if (indicator) {
-          indicator.textContent = `Trang ${pdfViewerState.currentPage} / ${pdfViewerState.totalPages}`;
+          indicator.textContent = t("pdf.page_indicator", {
+            cur: pdfViewerState.currentPage,
+            total: pdfViewerState.totalPages,
+          });
         }
         if (zoomLbl) {
           zoomLbl.textContent = `${Math.round(pdfViewerState.scale * 100)}%`;
@@ -4465,7 +5204,7 @@
         resetPdfViewerResources();
 
         pdfViewerState.paperId = paperId;
-        pdfViewerState.paperTitle = paperTitle || "Tài liệu khoa học";
+        pdfViewerState.paperTitle = paperTitle || t("pdf.default_doc_title");
         pdfViewerState.currentPage = Math.max(1, parseInt(pageNum, 10) || 1);
         pdfViewerState.totalPages = 1;
         pdfViewerState.scale = 1.3;
@@ -4496,10 +5235,9 @@
         }
         if (evText) {
           evText.textContent =
-            pdfViewerState.chunkText ||
-            "Không có đoạn trích dẫn cụ thể cho yêu cầu mở trang này.";
+            pdfViewerState.chunkText || t("pdf.no_snippet");
         }
-        if (statusEl) statusEl.textContent = "Đang tải tệp PDF...";
+        if (statusEl) statusEl.textContent = t("pdf.loading_file");
         if (fallbackNotice) {
           fallbackNotice.textContent = "";
           fallbackNotice.classList.add("hidden");
@@ -4518,11 +5256,10 @@
         if (!paperId) {
           if (loadingEl) loadingEl.classList.add("hidden");
           if (fallbackNotice) {
-            fallbackNotice.textContent =
-              "Thiếu mã định danh bài báo (paper_id). Đang hiển thị đoạn dẫn chứng đã xác minh bên dưới.";
+            fallbackNotice.textContent = t("pdf.missing_paper_id");
             fallbackNotice.classList.remove("hidden");
           }
-          if (statusEl) statusEl.textContent = "Chỉ hiển thị đoạn trích dẫn";
+          if (statusEl) statusEl.textContent = t("pdf.snippet_only");
           return;
         }
 
@@ -4539,10 +5276,7 @@
           if (isStale()) return;
 
           if (!res.ok) {
-            const errMsg = await parseApiError(
-              res,
-              "Không thể tải tệp PDF gốc",
-            );
+            const errMsg = await parseApiError(res, t("pdf.cannot_fetch"));
             if (isStale()) return;
             throw new Error(errMsg);
           }
@@ -4593,8 +5327,7 @@
           // Graceful fallback when PDF.js CDN is offline or worker cannot run
           if (loadingEl) loadingEl.classList.add("hidden");
           if (fallbackNotice) {
-            fallbackNotice.textContent =
-              "Trình kết xuất PDF.js không khả dụng (offline/CSP). Đã chuyển sang trình xem PDF gốc của trình duyệt.";
+            fallbackNotice.textContent = t("pdf.fallback_notice");
             fallbackNotice.classList.remove("hidden");
           }
           if (fallbackFrame && pdfViewerState.blobUrl) {
@@ -4602,7 +5335,9 @@
             fallbackFrame.classList.remove("hidden");
           }
           if (statusEl) {
-            statusEl.textContent = `Trang ${pdfViewerState.currentPage} (Chế độ trình duyệt)`;
+            statusEl.textContent = t("pdf.browser_mode", {
+              page: pdfViewerState.currentPage,
+            });
           }
         } catch (err) {
           if (createdBlobUrl && pdfViewerState.blobUrl !== createdBlobUrl) {
@@ -4613,11 +5348,13 @@
           }
           if (loadingEl) loadingEl.classList.add("hidden");
           if (fallbackNotice) {
-            fallbackNotice.textContent = `Không thể mở tệp PDF gốc (${err.message}). Bạn vẫn có thể kiểm chứng đoạn văn bản trích xuất bên dưới.`;
+            fallbackNotice.textContent = t("pdf.open_failed_notice", {
+              msg: err.message,
+            });
             fallbackNotice.classList.remove("hidden");
           }
-          if (statusEl) statusEl.textContent = "Lỗi tải PDF — xem snippet";
-          showToast(`Không thể mở PDF: ${err.message}`, "error");
+          if (statusEl) statusEl.textContent = t("pdf.error_snippet_status");
+          showToast(t("pdf.toast_open_error", { msg: err.message }), "error");
         } finally {
           if (pdfViewerAbortController === controller) {
             pdfViewerAbortController = null;
@@ -4626,7 +5363,7 @@
       }
 
       // Comparison Tab Actions
-      function renderCompareChecklist() {
+      function renderCompareChecklist(selectedIds = new Set()) {
         const list = document.getElementById("compare-selection-list");
         if (!list) return;
         list.textContent = "";
@@ -4635,7 +5372,7 @@
           const empty = document.createElement("p");
           empty.className =
             "col-span-2 font-mono text-xs text-zinc-400 dark:text-zinc-500";
-          empty.textContent = "Chưa có bài báo nào trong kho để đối chiếu.";
+          empty.textContent = t("compare.empty_library");
           list.appendChild(empty);
           return;
         }
@@ -4652,6 +5389,7 @@
           checkbox.type = "checkbox";
           checkbox.name = "compare-paper";
           checkbox.value = p.id;
+          checkbox.checked = selectedIds.has(String(p.id));
           checkbox.className =
             "rounded accent-zinc-900 dark:accent-zinc-100 w-4 h-4 flex-shrink-0";
 
@@ -4685,17 +5423,17 @@
           span.className +=
             " bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30";
           dot.className += " bg-emerald-500";
-          txt.textContent = "Đã xác minh";
+          txt.textContent = t("compare.badge_verified");
         } else if (status === "provider_unavailable") {
           span.className +=
             " bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30";
           dot.className += " bg-rose-500";
-          txt.textContent = "Chưa kết nối AI";
+          txt.textContent = t("compare.badge_ai_unavailable");
         } else {
           span.className +=
             " bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30";
           dot.className += " bg-amber-500";
-          txt.textContent = "Thiếu bằng chứng";
+          txt.textContent = t("compare.badge_missing");
         }
 
         span.appendChild(dot);
@@ -4704,10 +5442,11 @@
       }
 
       function isMissingEvidenceValue(val) {
-        return String(val || "")
-          .trim()
-          .toLowerCase()
-          .startsWith("chưa có bằng chứng");
+        const lower = String(val || "").trim().toLowerCase();
+        return (
+          lower.startsWith("chưa có bằng chứng") ||
+          lower.startsWith("no evidence")
+        );
       }
 
       function extractPageFromCitationText(citText) {
@@ -4715,6 +5454,186 @@
           /\b(?:p\.|page|trang)\s*(\d+)\b/i,
         );
         return match ? parseInt(match[1], 10) : 1;
+      }
+
+      function renderComparisonResult(data) {
+        const resBox = document.getElementById("comparison-result");
+        if (!data || !resBox) return;
+        resBox.classList.remove("hidden");
+
+        const mode = data.comparison_mode || "gemini";
+        const modePill = document.getElementById("comparison-mode-pill");
+        const modeBanner = document.getElementById("comparison-mode-banner");
+        const modeBannerText = document.getElementById(
+          "comparison-mode-banner-text",
+        );
+
+        if (modePill) {
+          const modeLabel =
+            mode === "gemini"
+              ? t("compare.mode_ai")
+              : mode === "provider_unavailable"
+                ? t("compare.mode_ai_unavailable")
+                : mode === "insufficient_evidence"
+                  ? t("compare.mode_insufficient")
+                  : mode.toUpperCase();
+          modePill.textContent = t("compare.mode_prefix", { label: modeLabel });
+          modePill.className =
+            mode === "gemini"
+              ? "px-2 py-0.5 rounded text-[11px] border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+              : "px-2 py-0.5 rounded text-[11px] border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300";
+        }
+
+        if (modeBanner && modeBannerText) {
+          if (mode !== "gemini") {
+            modeBannerText.textContent =
+              mode === "provider_unavailable"
+                ? t("compare.banner_ai_unavailable")
+                : mode === "insufficient_evidence"
+                  ? t("compare.banner_insufficient")
+                  : t("compare.banner_other", { mode });
+            modeBanner.classList.remove("hidden");
+          } else {
+            modeBanner.classList.add("hidden");
+          }
+        }
+
+        const summaryEl = document.getElementById("comparison-summary");
+        if (summaryEl) summaryEl.textContent = data.summary || "";
+
+        const tbody = document.getElementById("comparison-table-body");
+        if (tbody) {
+          tbody.textContent = "";
+          (data.table || []).forEach((row) => {
+            const tr = document.createElement("tr");
+            tr.className =
+              "hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30 transition";
+
+            const rowSnippet = [
+              row.method,
+              row.dataset,
+              row.metric,
+              row.result,
+            ]
+              .filter((v) => v && !isMissingEvidenceValue(v))
+              .join(" | ");
+            const firstCit =
+              Array.isArray(row.citations) && row.citations.length > 0
+                ? row.citations[0]
+                : "";
+            const defaultPage = extractPageFromCitationText(firstCit);
+
+            const tdTitle = document.createElement("td");
+            tdTitle.className =
+              "p-3 font-medium text-zinc-900 dark:text-zinc-100";
+            if (row.paper_id) {
+              const titleBtn = document.createElement("button");
+              titleBtn.type = "button";
+              titleBtn.className =
+                "text-left hover:underline underline-offset-4 decoration-zinc-400 inline-flex items-start gap-1.5 transition";
+              titleBtn.title = t("compare.open_pdf_title");
+              titleBtn.appendChild(
+                createIconEl(
+                  "book-open",
+                  "w-3.5 h-3.5 text-zinc-400 mt-0.5 flex-shrink-0",
+                ),
+              );
+              const titleSpan = document.createElement("span");
+              titleSpan.textContent = row.paper_title || "";
+              titleBtn.appendChild(titleSpan);
+              titleBtn.addEventListener("click", () =>
+                openPdfEvidenceViewer(
+                  row.paper_id,
+                  row.paper_title || t("pdf.default_doc_title"),
+                  defaultPage,
+                  rowSnippet,
+                  firstCit,
+                ),
+              );
+              tdTitle.appendChild(titleBtn);
+            } else {
+              tdTitle.textContent = row.paper_title || "";
+            }
+
+            const tdStatus = document.createElement("td");
+            tdStatus.className = "p-3";
+            tdStatus.appendChild(
+              createEvidenceStatusBadge(row.evidence_status || "verified"),
+            );
+
+            const makeCell = (val, baseClass) => {
+              const td = document.createElement("td");
+              const missing = isMissingEvidenceValue(val);
+              td.className = missing
+                ? "p-3 italic text-amber-700 dark:text-amber-300 bg-amber-500/5 dark:bg-amber-500/10"
+                : baseClass;
+              td.textContent = val || "—";
+              return td;
+            };
+
+            const tdMethod = makeCell(
+              row.method,
+              "p-3 text-zinc-700 dark:text-zinc-300",
+            );
+            const tdDataset = makeCell(
+              row.dataset,
+              "p-3 font-mono text-[12.5px] text-zinc-600 dark:text-zinc-400",
+            );
+            const tdMetric = makeCell(
+              row.metric,
+              "p-3 font-mono text-[12.5px] text-zinc-600 dark:text-zinc-400",
+            );
+            const tdResult = makeCell(
+              row.result,
+              "p-3 font-mono text-xs font-semibold text-zinc-900 dark:text-zinc-100",
+            );
+
+            const tdCitations = document.createElement("td");
+            tdCitations.className =
+              "p-3 font-mono text-[12px] text-zinc-500 dark:text-zinc-400";
+            if (Array.isArray(row.citations) && row.citations.length > 0) {
+              const citWrap = document.createElement("div");
+              citWrap.className = "flex flex-wrap gap-1";
+              row.citations.forEach((citStr) => {
+                const pNum = extractPageFromCitationText(citStr);
+                if (row.paper_id) {
+                  const citBtn = document.createElement("button");
+                  citBtn.type = "button";
+                  citBtn.className =
+                    "px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200/80 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 transition text-left";
+                  citBtn.title = t("compare.open_pdf_page", { page: pNum });
+                  citBtn.textContent = String(citStr);
+                  citBtn.addEventListener("click", () =>
+                    openPdfEvidenceViewer(
+                      row.paper_id,
+                      row.paper_title || t("pdf.default_doc_title"),
+                      pNum,
+                      rowSnippet,
+                      String(citStr),
+                    ),
+                  );
+                  citWrap.appendChild(citBtn);
+                } else {
+                  const citSpan = document.createElement("span");
+                  citSpan.textContent = String(citStr);
+                  citWrap.appendChild(citSpan);
+                }
+              });
+              tdCitations.appendChild(citWrap);
+            } else {
+              tdCitations.textContent = "—";
+            }
+
+            tr.appendChild(tdTitle);
+            tr.appendChild(tdStatus);
+            tr.appendChild(tdMethod);
+            tr.appendChild(tdDataset);
+            tr.appendChild(tdMetric);
+            tr.appendChild(tdResult);
+            tr.appendChild(tdCitations);
+            tbody.appendChild(tr);
+          });
+        }
       }
 
       async function executeComparison() {
@@ -4730,7 +5649,7 @@
         errorAlert?.classList.add("hidden");
 
         if (checked.length < 2) {
-          const msg = "Vui lòng chọn ít nhất 02 bài báo để đối chiếu.";
+          const msg = t("compare.min_two");
           showToast(msg, "error");
           if (errorAlert && errorText) {
             errorText.textContent = msg;
@@ -4753,7 +5672,7 @@
           if (!res.ok) {
             const errMsg = await parseApiError(
               res,
-              "Không thể tạo ma trận đối chiếu",
+              t("compare.failed_fallback"),
             );
             lastComparisonData = null;
             resBox?.classList.add("hidden");
@@ -4768,188 +5687,16 @@
 
           const data = await parseJsonSafe(res);
           if (!data) {
-            throw new Error("Phản hồi máy chủ không hợp lệ.");
+            throw new Error(t("err.server_invalid"));
           }
           lastComparisonData = {
             ...data,
             exported_at: new Date().toISOString(),
           };
-          resBox?.classList.remove("hidden");
-
-          const mode = data.comparison_mode || "gemini";
-          const modePill = document.getElementById("comparison-mode-pill");
-          const modeBanner = document.getElementById("comparison-mode-banner");
-          const modeBannerText = document.getElementById(
-            "comparison-mode-banner-text",
-          );
-
-          if (modePill) {
-            const modeLabel =
-              mode === "gemini"
-                ? "Tổng hợp AI"
-                : mode === "provider_unavailable"
-                  ? "Chưa kết nối AI"
-                  : mode === "insufficient_evidence"
-                    ? "Thiếu bằng chứng"
-                    : mode.toUpperCase();
-            modePill.textContent = `CHẾ ĐỘ: ${modeLabel}`;
-            modePill.className =
-              mode === "gemini"
-                ? "px-2 py-0.5 rounded text-[11px] border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                : "px-2 py-0.5 rounded text-[11px] border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300";
-          }
-
-          if (modeBanner && modeBannerText) {
-            if (mode !== "gemini") {
-              modeBannerText.textContent =
-                mode === "provider_unavailable"
-                  ? "Cảnh báo (Chưa kết nối AI): Dịch vụ tổng hợp LLM hiện không khả dụng. Hệ thống hiển thị trạng thái trung thực và không tự suy diễn số liệu."
-                  : mode === "insufficient_evidence"
-                    ? "Cảnh báo (Thiếu bằng chứng): Các tài liệu được chọn chưa có đủ nội dung lập chỉ mục để trích xuất bảng so sánh."
-                    : `Cảnh báo chế độ đối chiếu (${mode}): Kết quả tổng hợp bị giới hạn do thiếu dữ liệu hoặc dịch vụ LLM.`;
-              modeBanner.classList.remove("hidden");
-            } else {
-              modeBanner.classList.add("hidden");
-            }
-          }
-
-          const summaryEl = document.getElementById("comparison-summary");
-          if (summaryEl) summaryEl.textContent = data.summary || "";
-
-          const tbody = document.getElementById("comparison-table-body");
-          if (tbody) {
-            tbody.textContent = "";
-            (data.table || []).forEach((row) => {
-              const tr = document.createElement("tr");
-              tr.className =
-                "hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30 transition";
-
-              const rowSnippet = [
-                row.method,
-                row.dataset,
-                row.metric,
-                row.result,
-              ]
-                .filter((v) => v && !isMissingEvidenceValue(v))
-                .join(" | ");
-              const firstCit =
-                Array.isArray(row.citations) && row.citations.length > 0
-                  ? row.citations[0]
-                  : "";
-              const defaultPage = extractPageFromCitationText(firstCit);
-
-              const tdTitle = document.createElement("td");
-              tdTitle.className =
-                "p-3 font-medium text-zinc-900 dark:text-zinc-100";
-              if (row.paper_id) {
-                const titleBtn = document.createElement("button");
-                titleBtn.type = "button";
-                titleBtn.className =
-                  "text-left hover:underline underline-offset-4 decoration-zinc-400 inline-flex items-start gap-1.5 transition";
-                titleBtn.title = "Mở PDF gốc để đối chiếu bằng chứng";
-                titleBtn.appendChild(
-                  createIconEl("book-open", "w-3.5 h-3.5 text-zinc-400 mt-0.5 flex-shrink-0"),
-                );
-                const titleSpan = document.createElement("span");
-                titleSpan.textContent = row.paper_title || "";
-                titleBtn.appendChild(titleSpan);
-                titleBtn.addEventListener("click", () =>
-                  openPdfEvidenceViewer(
-                    row.paper_id,
-                    row.paper_title || "Tài liệu",
-                    defaultPage,
-                    rowSnippet,
-                    firstCit,
-                  ),
-                );
-                tdTitle.appendChild(titleBtn);
-              } else {
-                tdTitle.textContent = row.paper_title || "";
-              }
-
-              const tdStatus = document.createElement("td");
-              tdStatus.className = "p-3";
-              tdStatus.appendChild(
-                createEvidenceStatusBadge(row.evidence_status || "verified"),
-              );
-
-              const makeCell = (val, baseClass) => {
-                const td = document.createElement("td");
-                const missing = isMissingEvidenceValue(val);
-                td.className = missing
-                  ? "p-3 italic text-amber-700 dark:text-amber-300 bg-amber-500/5 dark:bg-amber-500/10"
-                  : baseClass;
-                td.textContent = val || "—";
-                return td;
-              };
-
-              const tdMethod = makeCell(
-                row.method,
-                "p-3 text-zinc-700 dark:text-zinc-300",
-              );
-              const tdDataset = makeCell(
-                row.dataset,
-                "p-3 font-mono text-[12.5px] text-zinc-600 dark:text-zinc-400",
-              );
-              const tdMetric = makeCell(
-                row.metric,
-                "p-3 font-mono text-[12.5px] text-zinc-600 dark:text-zinc-400",
-              );
-              const tdResult = makeCell(
-                row.result,
-                "p-3 font-mono text-xs font-semibold text-zinc-900 dark:text-zinc-100",
-              );
-
-              const tdCitations = document.createElement("td");
-              tdCitations.className =
-                "p-3 font-mono text-[12px] text-zinc-500 dark:text-zinc-400";
-              if (Array.isArray(row.citations) && row.citations.length > 0) {
-                const citWrap = document.createElement("div");
-                citWrap.className = "flex flex-wrap gap-1";
-                row.citations.forEach((citStr) => {
-                  const pNum = extractPageFromCitationText(citStr);
-                  if (row.paper_id) {
-                    const citBtn = document.createElement("button");
-                    citBtn.type = "button";
-                    citBtn.className =
-                      "px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200/80 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 transition text-left";
-                    citBtn.title = `Mở PDF Trang ${pNum}`;
-                    citBtn.textContent = String(citStr);
-                    citBtn.addEventListener("click", () =>
-                      openPdfEvidenceViewer(
-                        row.paper_id,
-                        row.paper_title || "Tài liệu",
-                        pNum,
-                        rowSnippet,
-                        String(citStr),
-                      ),
-                    );
-                    citWrap.appendChild(citBtn);
-                  } else {
-                    const citSpan = document.createElement("span");
-                    citSpan.textContent = String(citStr);
-                    citWrap.appendChild(citSpan);
-                  }
-                });
-                tdCitations.appendChild(citWrap);
-              } else {
-                tdCitations.textContent = "—";
-              }
-
-              tr.appendChild(tdTitle);
-              tr.appendChild(tdStatus);
-              tr.appendChild(tdMethod);
-              tr.appendChild(tdDataset);
-              tr.appendChild(tdMetric);
-              tr.appendChild(tdResult);
-              tr.appendChild(tdCitations);
-              tbody.appendChild(tr);
-            });
-          }
-
+          renderComparisonResult(lastComparisonData);
           refreshIcons();
         } catch (err) {
-          const msg = `Lỗi khi đối chiếu: ${err.message}`;
+          const msg = t("compare.error_prefix", { msg: err.message });
           if (errorAlert && errorText) {
             errorText.textContent = msg;
             errorAlert.classList.remove("hidden");
@@ -4994,7 +5741,7 @@
           !Array.isArray(lastComparisonData.table) ||
           lastComparisonData.table.length === 0
         ) {
-          showToast("Chưa có kết quả đối chiếu để xuất CSV.", "error");
+          showToast(t("compare.no_data_csv"), "error");
           return;
         }
 
@@ -5039,7 +5786,7 @@
           "text/csv;charset=utf-8;",
           buildExportFilename("csv"),
         );
-        showToast("Đã xuất bảng đối chiếu CSV (Excel UTF-8).");
+        showToast(t("compare.export_csv_ok"));
       }
 
       function escapeMarkdownCell(val) {
@@ -5055,7 +5802,7 @@
           !Array.isArray(lastComparisonData.table) ||
           lastComparisonData.table.length === 0
         ) {
-          showToast("Chưa có kết quả đối chiếu để xuất Markdown.", "error");
+          showToast(t("compare.no_data_md"), "error");
           return;
         }
 
@@ -5066,17 +5813,19 @@
           : "method, dataset, metrics, results";
 
         const mdLines = [
-          "# Ma Trận Đối Chiếu Nghiên Cứu (Research Comparison)",
+          t("compare.md_title"),
           "",
           `- **Exported At:** ${exportedAt}`,
           `- **Comparison Mode:** \`${mode}\``,
           `- **Focus Aspects:** ${aspects || "method, dataset, metrics, results"}`,
           "",
-          "## Tóm tắt tổng hợp",
+          t("compare.md_summary_heading"),
           "",
-          String(lastComparisonData.summary || "Không có tóm tắt.").trim(),
+          String(
+            lastComparisonData.summary || t("compare.md_no_summary"),
+          ).trim(),
           "",
-          "## Bảng đối chiếu thực nghiệm",
+          t("compare.md_table_heading"),
           "",
           "| Paper ID | Paper Title | Method | Dataset | Metric | Result | Evidence Status | Citations |",
           "| --- | --- | --- | --- | --- | --- | --- | --- |",
@@ -5104,7 +5853,7 @@
           "text/markdown;charset=utf-8;",
           buildExportFilename("md"),
         );
-        showToast("Đã xuất báo cáo đối chiếu Markdown (.md).");
+        showToast(t("compare.export_md_ok"));
       }
 
       function escapeHtml(str) {

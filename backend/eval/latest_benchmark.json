@@ -1,0 +1,290 @@
+{
+  "model": "BAAI/bge-small-en-v1.5",
+  "sparse_model": "Qdrant/bm25",
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "dataset": "C:\\Users\\win10\\Desktop\\AI Research Assistant\\backend\\eval\\eval_dataset.json",
+  "corpus_papers": 8,
+  "corpus_chunks": 28,
+  "total_queries": 20,
+  "answerable_queries": 16,
+  "unanswerable_queries": 4,
+  "top_k": 5,
+  "candidates_k": 12,
+  "retrieval_configs": [
+    {
+      "key": "dense",
+      "name": "1. Dense Only",
+      "overall": {
+        "count": 16,
+        "recall_at_5": 0.5938,
+        "hit_at_5": 0.625,
+        "mrr": 0.4635,
+        "ndcg_at_5": 0.4912
+      },
+      "by_category": {
+        "english_single": {
+          "count": 6,
+          "recall_at_5": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.8056,
+          "ndcg_at_5": 0.8552
+        },
+        "vietnamese_multilingual": {
+          "count": 5,
+          "recall_at_5": 0.0,
+          "hit_at_5": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        "multi_doc": {
+          "count": 5,
+          "recall_at_5": 0.7,
+          "hit_at_5": 0.8,
+          "mrr": 0.5167,
+          "ndcg_at_5": 0.5455
+        }
+      }
+    },
+    {
+      "key": "sparse",
+      "name": "2. Sparse Only (BM25)",
+      "overall": {
+        "count": 16,
+        "recall_at_5": 0.5938,
+        "hit_at_5": 0.625,
+        "mrr": 0.5938,
+        "ndcg_at_5": 0.5766
+      },
+      "by_category": {
+        "english_single": {
+          "count": 6,
+          "recall_at_5": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_5": 1.0
+        },
+        "vietnamese_multilingual": {
+          "count": 5,
+          "recall_at_5": 0.0,
+          "hit_at_5": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        "multi_doc": {
+          "count": 5,
+          "recall_at_5": 0.7,
+          "hit_at_5": 0.8,
+          "mrr": 0.7,
+          "ndcg_at_5": 0.6453
+        }
+      }
+    },
+    {
+      "key": "hybrid",
+      "name": "3. Hybrid (Dense + BM25 RRF)",
+      "overall": {
+        "count": 16,
+        "recall_at_5": 0.625,
+        "hit_at_5": 0.6875,
+        "mrr": 0.4917,
+        "ndcg_at_5": 0.5235
+      },
+      "by_category": {
+        "english_single": {
+          "count": 6,
+          "recall_at_5": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.8333,
+          "ndcg_at_5": 0.877
+        },
+        "vietnamese_multilingual": {
+          "count": 5,
+          "recall_at_5": 0.0,
+          "hit_at_5": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        "multi_doc": {
+          "count": 5,
+          "recall_at_5": 0.8,
+          "hit_at_5": 1.0,
+          "mrr": 0.5733,
+          "ndcg_at_5": 0.6229
+        }
+      }
+    },
+    {
+      "key": "hybrid_rerank",
+      "name": "4. Hybrid + Cross-Encoder Rerank",
+      "overall": {
+        "count": 16,
+        "recall_at_5": 0.6875,
+        "hit_at_5": 0.6875,
+        "mrr": 0.5833,
+        "ndcg_at_5": 0.6091
+      },
+      "by_category": {
+        "english_single": {
+          "count": 6,
+          "recall_at_5": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.9167,
+          "ndcg_at_5": 0.9385
+        },
+        "vietnamese_multilingual": {
+          "count": 5,
+          "recall_at_5": 0.0,
+          "hit_at_5": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        "multi_doc": {
+          "count": 5,
+          "recall_at_5": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.7667,
+          "ndcg_at_5": 0.8229
+        }
+      }
+    }
+  ],
+  "reranker_verification": {
+    "rerank_applied_queries": 16,
+    "answerable_queries": 16,
+    "rank_changes_vs_hybrid": 15
+  },
+  "abstention": {
+    "num_unanswerable": 4,
+    "threshold_before": null,
+    "accuracy_before": 0.0,
+    "threshold_after": -6.0,
+    "accuracy_after": 1.0,
+    "details": [
+      {
+        "id": "Q_UN_01",
+        "top_rerank_score": -8.4325,
+        "before_returned": 5,
+        "after_returned": 0,
+        "before_abstained": false,
+        "after_abstained": true
+      },
+      {
+        "id": "Q_UN_02",
+        "top_rerank_score": -10.4077,
+        "before_returned": 5,
+        "after_returned": 0,
+        "before_abstained": false,
+        "after_abstained": true
+      },
+      {
+        "id": "Q_UN_03",
+        "top_rerank_score": -11.0224,
+        "before_returned": 5,
+        "after_returned": 0,
+        "before_abstained": false,
+        "after_abstained": true
+      },
+      {
+        "id": "Q_UN_04",
+        "top_rerank_score": -9.5089,
+        "before_returned": 5,
+        "after_returned": 0,
+        "before_abstained": false,
+        "after_abstained": true
+      }
+    ]
+  },
+  "citation_correctness": {
+    "cases_total": 6,
+    "cases_passed": 6,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_citation_rate": 0.0,
+    "unresolved_detection_rate": 1.0,
+    "details": [
+      {
+        "case": "exact_match",
+        "passed": true,
+        "verified_count": 1,
+        "unresolved_count": 0
+      },
+      {
+        "case": "multi_chunk_same_section",
+        "passed": true,
+        "verified_count": 1,
+        "unresolved_count": 0
+      },
+      {
+        "case": "ambiguous_similar_titles",
+        "passed": true,
+        "verified_count": 1,
+        "unresolved_count": 0
+      },
+      {
+        "case": "wrong_page",
+        "passed": true,
+        "verified_count": 0,
+        "unresolved_count": 1
+      },
+      {
+        "case": "uncited_answer",
+        "passed": true,
+        "verified_count": 0,
+        "unresolved_count": 0
+      },
+      {
+        "case": "cross_paper_tie",
+        "passed": true,
+        "verified_count": 0,
+        "unresolved_count": 1
+      }
+    ]
+  },
+  "faithfulness_verification": {
+    "cases_total": 5,
+    "cases_passed": 5,
+    "labels": [
+      {
+        "expected": "Not Applicable",
+        "observed": "Not Applicable",
+        "passed": true
+      },
+      {
+        "expected": "Extractive Fallback",
+        "observed": "Extractive Fallback",
+        "passed": true
+      },
+      {
+        "expected": "Grounded",
+        "observed": "Grounded",
+        "passed": true
+      },
+      {
+        "expected": "Abstained",
+        "observed": "Abstained",
+        "passed": true
+      },
+      {
+        "expected": "Unverified",
+        "observed": "Unverified",
+        "passed": true
+      }
+    ]
+  },
+  "performance": {
+    "embed_ms": {
+      "p50": 25.08,
+      "p95": 61.98
+    },
+    "retrieval_ms": {
+      "p50": 46.01,
+      "p95": 58.34
+    },
+    "rerank_ms": {
+      "p50": 524.48,
+      "p95": 701.25
+    },
+    "peak_rss_mb": 934.83,
+    "tracemalloc_peak_mb": 283.46
+  }
+}

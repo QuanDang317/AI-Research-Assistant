@@ -5,6 +5,8 @@ from app.db.qdrant import get_qdrant_client, init_qdrant_collection, upsert_chun
 from app.services.embedder import Embedder
 from app.services.retriever import HybridRetriever
 
+pytestmark = pytest.mark.real_models
+
 
 @pytest.fixture
 def setup_search_index(auth_user):

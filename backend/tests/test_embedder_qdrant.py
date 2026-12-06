@@ -3,6 +3,8 @@ from app.services.embedder import Embedder
 from app.db.qdrant import get_qdrant_client, init_qdrant_collection, upsert_chunks_to_qdrant
 from app.config import settings
 
+pytestmark = pytest.mark.real_models
+
 def test_embedder_dense_and_sparse():
     embedder = Embedder()
     sample_texts = [

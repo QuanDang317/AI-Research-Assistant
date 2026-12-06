@@ -1,7 +1,16 @@
-import sys
+import argparse
+import ctypes
+import json
+import math
 import os
+import sys
+import time
+import tracemalloc
 import uuid
-from typing import List, Dict, Any
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, Dict, List, Optional
+from unittest.mock import MagicMock
 
 # Configure stdout for Windows console UTF-8 compatibility
 if sys.platform == "win32":
@@ -10,39 +19,106 @@ if sys.platform == "win32":
     except Exception:
         pass
 
-# Ensure backend directory is in python path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BACKEND_DIR))
 
 from qdrant_client import QdrantClient
 from qdrant_client.models import (
     Distance,
-    VectorParams,
-    SparseVectorParams,
     Modifier,
     PointStruct,
     SparseVector,
+    SparseVectorParams,
+    VectorParams,
 )
+
 from app.config import settings
 from app.services.embedder import Embedder
+from app.services.evaluator import RAGEvaluator
+from app.services.generator import Generator
 from app.services.reranker import Reranker
 from app.services.retriever import HybridRetriever
-from app.services.evaluator import RAGEvaluator
+from app.utils.citation_parser import CitationParser
 
 BENCHMARK_COLLECTION = "rag_benchmark_isolated"
-TOP_K = 5
-CANDIDATES_K = 12
+DEFAULT_DATASET_PATH = BACKEND_DIR / "eval" / "eval_dataset.json"
+DEFAULT_OUTPUT_JSON = BACKEND_DIR / "eval" / "latest_benchmark.json"
 
 
 def make_uuid(name: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_DNS, name))
 
 
-def build_isolated_collection(client: QdrantClient, collection_name: str) -> None:
+def _get_peak_rss_mb() -> float:
+    """Return peak resident set size in MB using OS APIs without requiring third-party deps."""
+    if sys.platform == "win32":
+        try:
+            from ctypes import wintypes
+
+            class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
+                _fields_ = [
+                    ("cb", wintypes.DWORD),
+                    ("PageFaultCount", wintypes.DWORD),
+                    ("PeakWorkingSetSize", ctypes.c_size_t),
+                    ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                    ("PagefileUsage", ctypes.c_size_t),
+                    ("PeakPagefileUsage", ctypes.c_size_t),
+                ]
+
+            k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            k32.GetCurrentProcess.restype = wintypes.HANDLE
+            k32.K32GetProcessMemoryInfo.argtypes = [
+                wintypes.HANDLE,
+                ctypes.POINTER(PROCESS_MEMORY_COUNTERS),
+                wintypes.DWORD,
+            ]
+            k32.K32GetProcessMemoryInfo.restype = wintypes.BOOL
+
+            counters = PROCESS_MEMORY_COUNTERS()
+            counters.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
+            if k32.K32GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+                return round(counters.PeakWorkingSetSize / (1024.0 * 1024.0), 2)
+        except Exception:
+            pass
+    else:
+        try:
+            import resource
+
+            max_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            divisor = (1024.0 * 1024.0) if sys.platform == "darwin" else 1024.0
+            return round(max_rss / divisor, 2)
+        except Exception:
+            pass
+    return 0.0
+
+
+def _percentile(values: List[float], pct: float) -> float:
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    if len(ordered) == 1:
+        return round(ordered[0], 2)
+    rank = (pct / 100.0) * (len(ordered) - 1)
+    low = int(math.floor(rank))
+    high = min(low + 1, len(ordered) - 1)
+    frac = rank - low
+    return round(ordered[low] + frac * (ordered[high] - ordered[low]), 2)
+
+
+def _mean(values: List[float]) -> float:
+    return sum(values) / len(values) if values else 0.0
+
+
+def build_isolated_collection(client: QdrantClient, collection_name: str, dense_dim: int) -> None:
     client.create_collection(
         collection_name=collection_name,
         vectors_config={
             "dense": VectorParams(
-                size=settings.DENSE_EMBEDDING_DIM,
+                size=dense_dim,
                 distance=Distance.COSINE,
             )
         },
@@ -52,131 +128,63 @@ def build_isolated_collection(client: QdrantClient, collection_name: str) -> Non
     )
 
 
-def build_benchmark_corpus() -> List[Dict[str, Any]]:
-    """
-    20 realistic academic chunks (>> K=5) covering CV, NLP, RAG, Agri-AI, and Medical Imaging,
-    including lexically overlapping hard negatives to make Top-5 ranking non-trivial.
-    """
-    specs = [
-        # --- ResNet cluster (1 target + 2 hard negatives) ---
-        (
-            "c_resnet_arch", "p_resnet", "Deep Residual Learning for Image Recognition", 2016, "CV", "Architecture", 3, 4,
-            "ResNet introduces identity shortcut connections that bypass one or more convolutional layers, allowing gradients to flow directly through deep networks and mitigating the vanishing gradient degradation problem in 152-layer architectures."
-        ),
-        (
-            "c_resnet_hardneg_1", "p_densenet", "Densely Connected Convolutional Networks", 2017, "CV", "Architecture", 2, 3,
-            "Unlike ResNet identity shortcut summation, DenseNet concatenates feature maps from all preceding layers to improve gradient flow and parameter efficiency in deep convolutional neural networks."
-        ),
-        (
-            "c_resnet_hardneg_2", "p_highway", "Training Very Deep Networks with Highway Gates", 2015, "CV", "Method", 2, 3,
-            "Highway networks employ learned transform and carry gates to regulate information flow across layers and prevent vanishing gradients without parameter-free identity shortcuts."
-        ),
+def load_eval_dataset(dataset_path: Path) -> Dict[str, Any]:
+    with open(dataset_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
 
-        # --- Vision Transformer cluster (1 target + 2 hard negatives) ---
-        (
-            "c_vit_patch", "p_vit", "An Image is Worth 16x16 Words: Transformers for Image Recognition", 2020, "CV", "Method", 3, 4,
-            "The Vision Transformer (ViT) splits an input image into fixed-size 16x16 pixel patches, flattens each patch, and maps it to a D-dimensional embedding via a trainable linear projection with learnable 1D position embeddings."
-        ),
-        (
-            "c_vit_hardneg_1", "p_swin", "Swin Transformer: Hierarchical Vision Transformer using Shifted Windows", 2021, "CV", "Architecture", 2, 3,
-            "Swin Transformer constructs hierarchical feature maps starting from 4x4 small-sized patches and computes self-attention within non-overlapping local windows shifted across consecutive layers."
-        ),
-        (
-            "c_vit_hardneg_2", "p_deit", "Training Data-Efficient Image Transformers with Distillation", 2021, "CV", "Training", 4, 5,
-            "DeiT trains Vision Transformers on ImageNet without external large-scale pretraining by introducing a distillation token that learns from a convolutional teacher network."
-        ),
-
-        # --- EfficientNet cluster (1 target + 1 hard negative) ---
-        (
-            "c_effnet_scale", "p_effnet", "EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks", 2019, "CV", "Compound Scaling", 4, 5,
-            "EfficientNet proposes a compound scaling method that uniformly scales network depth, width, and input image resolution using a single compound coefficient phi constrained by available FLOPs."
-        ),
-        (
-            "c_effnet_hardneg", "p_mobilenetv3", "Searching for MobileNetV3", 2019, "CV", "Architecture", 3, 4,
-            "MobileNetV3 combines hardware-aware network architecture search with Squeeze-and-Excitation blocks and h-swish nonlinearities to optimize latency rather than compound depth-width-resolution scaling."
-        ),
-
-        # --- PlantVillage / Agri-AI cluster (2 targets + 2 hard negatives) ---
-        (
-            "c_plantvillage_data", "p_plantvillage", "An Open Access Repository of Images on Plant Health", 2015, "Agri-AI", "Dataset", 1, 2,
-            "The PlantVillage dataset provides 54,306 curated leaf images covering 14 crop species and 26 diseases across 38 healthy and infected plant classes captured under controlled laboratory backgrounds."
-        ),
-        (
-            "c_plant_field_hardneg", "p_plantdoc", "PlantDoc: A Dataset for Visual Plant Disease Detection in the Wild", 2020, "Agri-AI", "Dataset", 2, 3,
-            "Unlike PlantVillage controlled lab photos, PlantDoc collects 2,598 in-the-wild field images across 13 plant species and 17 classes with complex natural lighting and cluttered backgrounds."
-        ),
-        (
-            "c_rice_cnn", "p_rice_leaf", "Deep Convolutional Transfer Learning for Rice Leaf Disease Classification", 2021, "Agri-AI", "Experiments", 5, 6,
-            "Using transfer learning with DenseNet-121 and focal loss on imbalanced field rice leaf images reduced false negatives on bacterial leaf blight and brown spot to below 3.2 percent."
-        ),
-        (
-            "c_agri_hardneg", "p_crop_yield", "Satellite Multispectral Time-Series for Crop Yield Forecasting", 2022, "Agri-AI", "Methodology", 3, 4,
-            "Temporal convolutional encoders process Sentinel-2 NDVI vegetation indices across growing seasons to estimate regional maize and wheat grain yields without leaf-level pathology labels."
-        ),
-
-        # --- RAG / Hybrid Retrieval / Reranking cluster (2 targets + 2 hard negatives) ---
-        (
-            "c_rag_lewis", "p_rag", "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", 2020, "NLP", "Method", 2, 3,
-            "RAG combines a parametric seq2seq generator with a non-parametric dense Wikipedia index accessed via Maximum Inner Product Search (MIPS) to ground open-domain question answering and reduce factual hallucinations."
-        ),
-        (
-            "c_rrf_cormack", "p_rrf", "Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods", 2009, "IR", "Algorithm", 1, 2,
-            "Reciprocal Rank Fusion (RRF) merges heterogeneous ranked lists such as dense embeddings and sparse BM25 scores using 1 / (k + rank) with smoothing constant k=60, requiring no score calibration."
-        ),
-        (
-            "c_bm25_hardneg", "p_splade", "SPLADE: Sparse Lexical and Expansion Model for First Stage Ranking", 2021, "IR", "Method", 3, 4,
-            "SPLADE learns sparse term weights over WordPiece vocabulary via log-saturation and FLOPs regularization, offering learned lexical expansion unlike classical BM25 term-frequency saturation."
-        ),
-        (
-            "c_rerank_cross", "p_cross_enc", "Passage Re-ranking with BERT Cross-Encoders", 2019, "IR", "Architecture", 2, 3,
-            "A Cross-Encoder concatenates the query and candidate passage with a separator token so full self-attention models fine-grained query-document token interactions for accurate top-K reranking."
-        ),
-
-        # --- NLP / Attention & Medical Imaging cluster (2 targets + 2 hard negatives) ---
-        (
-            "c_transformer_attn", "p_transformer", "Attention Is All You Need", 2017, "NLP", "Model Architecture", 3, 5,
-            "Scaled dot-product attention computes attention weights as softmax((Q K^T) / sqrt(d_k)) V, where dividing by sqrt(d_k) prevents large dot products from pushing softmax into regions with tiny gradients."
-        ),
-        (
-            "c_flash_attn_hardneg", "p_flash", "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness", 2022, "NLP", "Algorithm", 4, 5,
-            "FlashAttention uses tiling and online softmax recomputation in GPU SRAM to compute exact scaled dot-product attention without materializing the N-by-N attention matrix in HBM."
-        ),
-        (
-            "c_unet_med", "p_unet", "U-Net: Convolutional Networks for Biomedical Image Segmentation", 2015, "Medical", "Architecture", 2, 3,
-            "U-Net pairs a contracting encoder path with a symmetric expanding decoder path linked by high-resolution skip connections to achieve precise pixel-level biomedical cell segmentation from few annotated scans."
-        ),
-        (
-            "c_med_hardneg", "p_nnunet", "nnU-Net: Self-Configuring Method for Deep Learning-Based Biomedical Image Segmentation", 2021, "Medical", "Method", 3, 4,
-            "nnU-Net automatically configures preprocessing, patch size, network topology, and resampling heuristics across diverse 3D CT and MRI medical segmentation benchmarks."
-        ),
-    ]
-
+    paper_by_id = {p["paper_id"]: p for p in data["papers"]}
     corpus: List[Dict[str, Any]] = []
-    for cid, pid, title, year, field, section, p_start, p_end, text in specs:
+    slug_to_uuid: Dict[str, str] = {}
+    uuid_to_slug: Dict[str, str] = {}
+
+    for raw_chunk in data["chunks"]:
+        slug = raw_chunk["id"]
+        cid = make_uuid(slug)
+        slug_to_uuid[slug] = cid
+        uuid_to_slug[cid] = slug
+        paper = paper_by_id[raw_chunk["paper_id"]]
         corpus.append({
-            "id": make_uuid(cid),
-            "slug": cid,
-            "paper_id": make_uuid(pid),
-            "paper_title": title,
-            "authors": ["Benchmark Author"],
-            "year": year,
-            "field": field,
-            "section": section,
-            "page_start": p_start,
-            "page_end": p_end,
-            "text": text,
-            "token_count": int(len(text.split()) * 1.3),
+            "id": cid,
+            "slug": slug,
+            "paper_id": make_uuid(raw_chunk["paper_id"]),
+            "paper_slug": raw_chunk["paper_id"],
+            "paper_title": paper["title"],
+            "authors": paper.get("authors", []),
+            "year": paper.get("year"),
+            "field": paper.get("field"),
+            "section": raw_chunk["section"],
+            "page_start": raw_chunk["page_start"],
+            "page_end": raw_chunk["page_end"],
+            "text": raw_chunk["text"],
+            "token_count": int(len(raw_chunk["text"].split()) * 1.3),
         })
-    return corpus
+
+    queries: List[Dict[str, Any]] = []
+    for raw_q in data["queries"]:
+        queries.append({
+            "id": raw_q["id"],
+            "category": raw_q["category"],
+            "language": raw_q.get("language", "en"),
+            "query": raw_q["query"],
+            "ground_truth_slugs": list(raw_q["ground_truth_ids"]),
+            "relevant_ids": [slug_to_uuid[s] for s in raw_q["ground_truth_ids"]],
+        })
+
+    return {
+        "metadata": data.get("metadata", {}),
+        "papers": data["papers"],
+        "corpus": corpus,
+        "queries": queries,
+        "uuid_to_slug": uuid_to_slug,
+    }
 
 
 def index_isolated_corpus(
     client: QdrantClient,
     collection_name: str,
     corpus: List[Dict[str, Any]],
-    embedder: Embedder,
+    embeddings: List[Dict[str, Any]],
 ) -> None:
-    embeddings = embedder.embed_texts([c["text"] for c in corpus])
     points: List[PointStruct] = []
     for chunk, emb in zip(corpus, embeddings):
         sparse_data = emb["sparse"]
@@ -208,206 +216,621 @@ def index_isolated_corpus(
     client.upsert(collection_name=collection_name, points=points)
 
 
-def build_benchmark_queries() -> List[Dict[str, Any]]:
-    """
-    10 evaluation queries (6 English + 4 Vietnamese) with explicit ground-truth chunk IDs.
-    """
-    return [
+def evaluate_citation_correctness() -> Dict[str, Any]:
+    """Evaluate CitationParser across 6 deterministic verification & disambiguation cases."""
+    cases = [
         {
-            "id": "Q1-EN",
-            "lang": "EN",
-            "query": "How do identity shortcut connections in ResNet prevent vanishing gradient degradation in 152-layer networks?",
-            "relevant_ids": [make_uuid("c_resnet_arch")],
+            "name": "exact_match",
+            "chunks": [
+                {
+                    "id": "cit-c1",
+                    "paper_id": "cit-p1",
+                    "paper_title": "Thoracic Radiograph Anomaly Triage",
+                    "section": "Methodology",
+                    "page_start": 3,
+                    "page_end": 4,
+                    "text": "ResNet-50 reaches 0.914 F1-score.",
+                    "rerank_score": 0.9,
+                }
+            ],
+            "answer": "Triage reaches 0.914 F1-score [Thoracic Radiograph Anomaly Triage, Methodology, Page 3].",
+            "expected_verified": [("cit-p1", "cit-c1", 3)],
+            "expected_unresolved": 0,
         },
         {
-            "id": "Q2-EN",
-            "lang": "EN",
-            "query": "What fixed patch size and linear projection does Vision Transformer (ViT) use for image embedding?",
-            "relevant_ids": [make_uuid("c_vit_patch")],
+            "name": "multi_chunk_same_section",
+            "chunks": [
+                {
+                    "id": "cit-c2a",
+                    "paper_id": "cit-p2",
+                    "paper_title": "Statute-Grounded Legal Question Answering",
+                    "section": "2. Architecture",
+                    "page_start": 4,
+                    "page_end": 5,
+                    "text": "First half of architecture section.",
+                    "rerank_score": 0.95,
+                },
+                {
+                    "id": "cit-c2b",
+                    "paper_id": "cit-p2",
+                    "paper_title": "Statute-Grounded Legal Question Answering",
+                    "section": "2. Architecture",
+                    "page_start": 4,
+                    "page_end": 5,
+                    "text": "Second half of architecture section.",
+                    "rerank_score": 0.82,
+                },
+            ],
+            "answer": "RRF uses k=60 [Statute-Grounded Legal Question Answering, 2. Architecture, Page 4].",
+            "expected_verified": [("cit-p2", "cit-c2a", 4)],
+            "expected_unresolved": 0,
         },
         {
-            "id": "Q3-EN",
-            "lang": "EN",
-            "query": "How does EfficientNet compound scaling coefficient phi balance network depth, width, and resolution?",
-            "relevant_ids": [make_uuid("c_effnet_scale")],
+            "name": "ambiguous_similar_titles",
+            "chunks": [
+                {
+                    "id": "cit-c3a",
+                    "paper_id": "cit-p3a",
+                    "paper_title": "Deep Learning for Radiology Triage",
+                    "section": "Results",
+                    "page_start": 2,
+                    "page_end": 2,
+                    "text": "Radiology accuracy results.",
+                },
+                {
+                    "id": "cit-c3b",
+                    "paper_id": "cit-p3b",
+                    "paper_title": "Deep Learning for Wildfire Triage",
+                    "section": "Results",
+                    "page_start": 6,
+                    "page_end": 7,
+                    "text": "Wildfire IoU results.",
+                },
+            ],
+            "answer": "Wildfire segmentation reached 0.846 IoU [Deep Learning for Wildfire Triage, Results, Page 6].",
+            "expected_verified": [("cit-p3b", "cit-c3b", 6)],
+            "expected_unresolved": 0,
         },
         {
-            "id": "Q4-EN",
-            "lang": "EN",
-            "query": "Why does scaled dot-product attention divide by sqrt(d_k) before applying softmax?",
-            "relevant_ids": [make_uuid("c_transformer_attn")],
+            "name": "wrong_page",
+            "chunks": [
+                {
+                    "id": "cit-c4",
+                    "paper_id": "cit-p4",
+                    "paper_title": "Sparse Voxel Pillar Fusion",
+                    "section": "Experiments",
+                    "page_start": 5,
+                    "page_end": 6,
+                    "text": "LiDAR IoU reached 74.8%.",
+                }
+            ],
+            "answer": "LiDAR achieved 74.8% IoU [Sparse Voxel Pillar Fusion, Experiments, Page 99].",
+            "expected_verified": [],
+            "expected_unresolved": 1,
         },
         {
-            "id": "Q5-EN",
-            "lang": "EN",
-            "query": "How does a BERT Cross-Encoder model query-document token interactions for passage reranking?",
-            "relevant_ids": [make_uuid("c_rerank_cross")],
+            "name": "uncited_answer",
+            "chunks": [
+                {
+                    "id": "cit-c5",
+                    "paper_id": "cit-p5",
+                    "paper_title": "Precision Drip Scheduling",
+                    "section": "Experiments",
+                    "page_start": 5,
+                    "page_end": 6,
+                    "text": "Water consumption dropped by 28.4%.",
+                }
+            ],
+            "answer": "Water consumption dropped by 28.4% in citrus orchards.",
+            "expected_verified": [],
+            "expected_unresolved": 0,
         },
         {
-            "id": "Q6-EN",
-            "lang": "EN",
-            "query": "How does U-Net combine contracting encoder and expanding decoder paths for biomedical cell segmentation?",
-            "relevant_ids": [make_uuid("c_unet_med")],
-        },
-        {
-            "id": "Q7-VI",
-            "lang": "VI",
-            "query": "Dataset PlantVillage có bao nhiêu ảnh lá cây, bao nhiêu loài cây và bao nhiêu lớp bệnh?",
-            "relevant_ids": [make_uuid("c_plantvillage_data")],
-        },
-        {
-            "id": "Q8-VI",
-            "lang": "VI",
-            "query": "Công thức Reciprocal Rank Fusion (RRF) kết hợp dense embedding và sparse BM25 với hằng số k=60 hoạt động như thế nào?",
-            "relevant_ids": [make_uuid("c_rrf_cormack")],
-        },
-        {
-            "id": "Q9-VI",
-            "lang": "VI",
-            "query": "Mô hình RAG kết hợp seq2seq generator với Wikipedia MIPS index để giảm hallucination ra sao?",
-            "relevant_ids": [make_uuid("c_rag_lewis")],
-        },
-        {
-            "id": "Q10-VI",
-            "lang": "VI",
-            "query": "Transfer learning với DenseNet-121 và focal loss giúp phân loại bệnh lá lúa bacterial leaf blight đạt kết quả gì?",
-            "relevant_ids": [make_uuid("c_rice_cnn")],
+            "name": "cross_paper_tie",
+            "chunks": [
+                {
+                    "id": "cit-c6a",
+                    "paper_id": "cit-p6a",
+                    "paper_title": "Shared Benchmark Study",
+                    "section": "Results",
+                    "page_start": 4,
+                    "page_end": 4,
+                    "text": "Cohort A measurements.",
+                },
+                {
+                    "id": "cit-c6b",
+                    "paper_id": "cit-p6b",
+                    "paper_title": "Shared Benchmark Study",
+                    "section": "Results",
+                    "page_start": 4,
+                    "page_end": 4,
+                    "text": "Cohort B measurements.",
+                },
+            ],
+            "answer": "Ambiguous shared reference [Shared Benchmark Study, Results, Page 4].",
+            "expected_verified": [],
+            "expected_unresolved": 1,
         },
     ]
 
+    tp = 0
+    fp = 0
+    fn = 0
+    cases_passed = 0
+    unresolved_expected = 0
+    unresolved_detected = 0
+    case_details: List[Dict[str, Any]] = []
 
-def run_rag_benchmark() -> None:
-    print("==========================================================================")
-    print("[*] ISOLATED RAG EVALUATION BENCHMARK (IN-MEMORY QDRANT)")
-    print("==========================================================================")
-    print(f"Collection        : {BENCHMARK_COLLECTION} (Qdrant :memory:, live 'papers' untouched)")
-    print(f"Dense Model       : {settings.DENSE_EMBEDDING_MODEL}")
-    print(f"Sparse Model      : {settings.SPARSE_EMBEDDING_MODEL}")
-    print(f"Reranker Model    : {settings.RERANKER_MODEL_NAME}")
+    for case in cases:
+        detailed = CitationParser.extract_citations_detailed(case["answer"], case["chunks"])
+        predicted = {
+            (c["paper_id"], c["chunk_id"], c["page"])
+            for c in detailed["verified_citations"]
+        }
+        expected = set(case["expected_verified"])
+        case_tp = len(predicted & expected)
+        case_fp = len(predicted - expected)
+        case_fn = len(expected - predicted)
+        tp += case_tp
+        fp += case_fp
+        fn += case_fn
 
-    client = QdrantClient(location=":memory:")
-    build_isolated_collection(client, BENCHMARK_COLLECTION)
+        unresolved_count = len(detailed["unresolved_citations"])
+        unresolved_expected += case["expected_unresolved"]
+        unresolved_detected += min(unresolved_count, case["expected_unresolved"])
 
-    embedder = Embedder()
-    reranker = Reranker()
-    retriever = HybridRetriever(
-        client=client,
-        embedder=embedder,
-        reranker=reranker,
-        collection_name=BENCHMARK_COLLECTION,
-    )
-
-    corpus = build_benchmark_corpus()
-    queries = build_benchmark_queries()
-    print(f"Corpus Size       : {len(corpus)} chunks (strictly >> K={TOP_K})")
-    print(f"Evaluation Queries: {len(queries)} ({sum(1 for q in queries if q['lang'] == 'EN')} EN + {sum(1 for q in queries if q['lang'] == 'VI')} VI)")
-    print(f"Retrieval Budget  : candidates_k={CANDIDATES_K}, top_k={TOP_K}\n")
-
-    print("Indexing isolated benchmark corpus...")
-    index_isolated_corpus(client, BENCHMARK_COLLECTION, corpus, embedder)
-
-    configs = [
-        {"key": "dense", "name": "1. Dense Only (bge-small)"},
-        {"key": "sparse", "name": "2. Sparse Only (BM25)"},
-        {"key": "hybrid", "name": "3. Hybrid (Dense + BM25 RRF)"},
-        {"key": "hybrid_rerank", "name": "4. Hybrid + Cross-Encoder Rerank"},
-    ]
-
-    results_table: List[Dict[str, Any]] = []
-    hybrid_orders: Dict[str, List[str]] = {}
-    rerank_applied_count = 0
-    rank_changed_count = 0
-
-    for cfg in configs:
-        recalls: List[float] = []
-        hit_rates: List[float] = []
-        mrrs: List[float] = []
-        ndcgs: List[float] = []
-        per_query_ranks: List[str] = []
-
-        for item in queries:
-            qid = item["id"]
-            q = item["query"]
-            rel_ids = item["relevant_ids"]
-
-            if cfg["key"] == "dense":
-                dense_emb = embedder.embed_query(q)["dense"]
-                q_res = client.query_points(
-                    collection_name=BENCHMARK_COLLECTION,
-                    query=dense_emb,
-                    using="dense",
-                    limit=TOP_K,
-                )
-                retrieved_ids = [str(pt.id) for pt in q_res.points]
-            elif cfg["key"] == "sparse":
-                sparse_data = embedder.embed_query(q)["sparse"]
-                q_res = client.query_points(
-                    collection_name=BENCHMARK_COLLECTION,
-                    query=SparseVector(
-                        indices=sparse_data["indices"],
-                        values=sparse_data["values"],
-                    ),
-                    using="sparse",
-                    limit=TOP_K,
-                )
-                retrieved_ids = [str(pt.id) for pt in q_res.points]
-            elif cfg["key"] == "hybrid":
-                chunks = retriever.retrieve(
-                    query=q,
-                    limit=TOP_K,
-                    candidates_k=CANDIDATES_K,
-                    apply_rerank=False,
-                )
-                retrieved_ids = [c["id"] for c in chunks]
-                hybrid_orders[qid] = retrieved_ids
-            else:
-                chunks = retriever.retrieve(
-                    query=q,
-                    limit=TOP_K,
-                    candidates_k=CANDIDATES_K,
-                    apply_rerank=True,
-                )
-                retrieved_ids = [c["id"] for c in chunks]
-                all_applied = bool(chunks) and all(c.get("rerank_applied") is True for c in chunks)
-                assert all_applied, f"Expected rerank_applied=True for all returned chunks on {qid}"
-                rerank_applied_count += 1
-                if retrieved_ids != hybrid_orders.get(qid):
-                    rank_changed_count += 1
-
-            recalls.append(RAGEvaluator.recall_at_k(rel_ids, retrieved_ids, k=TOP_K))
-            hit_rates.append(RAGEvaluator.hit_rate_at_k(rel_ids, retrieved_ids, k=TOP_K))
-            mrrs.append(RAGEvaluator.mrr(rel_ids, retrieved_ids))
-            ndcgs.append(RAGEvaluator.ndcg_at_k(rel_ids, retrieved_ids, k=TOP_K))
-
-            first_rank = next((i for i, rid in enumerate(retrieved_ids, 1) if rid in rel_ids), None)
-            per_query_ranks.append(f"{qid}:r{first_rank if first_rank else 'X'}")
-
-        results_table.append({
-            "config": cfg["name"],
-            "recall": sum(recalls) / len(recalls),
-            "hit_rate": sum(hit_rates) / len(hit_rates),
-            "mrr": sum(mrrs) / len(mrrs),
-            "ndcg": sum(ndcgs) / len(ndcgs),
-            "ranks": " ".join(per_query_ranks),
+        passed = (predicted == expected) and (unresolved_count == case["expected_unresolved"])
+        if passed:
+            cases_passed += 1
+        case_details.append({
+            "case": case["name"],
+            "passed": passed,
+            "verified_count": len(predicted),
+            "unresolved_count": unresolved_count,
         })
 
-    print("\nPer-Query First Relevant Rank (Top-5):")
-    for r in results_table:
-        print(f"  {r['config']:<36} -> {r['ranks']}")
+    precision = tp / (tp + fp) if (tp + fp) > 0 else 1.0
+    recall = tp / (tp + fn) if (tp + fn) > 0 else 1.0
+    false_citation_rate = fp / (tp + fp) if (tp + fp) > 0 else 0.0
+    unresolved_rate = (
+        unresolved_detected / unresolved_expected if unresolved_expected > 0 else 1.0
+    )
 
-    print("\n--------------------------------------------------------------------------")
-    print(f"{'Pipeline Configuration':<36} | {'Recall@5':<8} | {'Hit@5':<7} | {'MRR':<7} | {'nDCG@5':<7}")
-    print("--------------------------------------------------------------------------")
-    for r in results_table:
-        print(
-            f"{r['config']:<36} | {r['recall']:<8.3f} | {r['hit_rate']:<7.3f} | "
-            f"{r['mrr']:<7.3f} | {r['ndcg']:<7.3f}"
+    return {
+        "cases_total": len(cases),
+        "cases_passed": cases_passed,
+        "precision": round(precision, 4),
+        "recall": round(recall, 4),
+        "false_citation_rate": round(false_citation_rate, 4),
+        "unresolved_detection_rate": round(unresolved_rate, 4),
+        "details": case_details,
+    }
+
+
+def evaluate_faithfulness_labels() -> Dict[str, Any]:
+    """Verify all 5 honest Generator faithfulness labels offline without calling paid APIs."""
+    chunks = [
+        {
+            "id": "faith-c1",
+            "paper_id": "faith-p1",
+            "paper_title": "Thoracic Radiograph Anomaly Triage",
+            "section": "Methodology",
+            "page_start": 3,
+            "page_end": 4,
+            "text": "The hierarchical ResNet-50 encoder reaches 0.914 F1-score at 14.2 ms latency.",
+            "rerank_score": 0.92,
+        }
+    ]
+
+    orig_key = settings.GEMINI_API_KEY
+    settings.GEMINI_API_KEY = ""
+    try:
+        gen_no_ctx = Generator()
+        res_na = gen_no_ctx.generate_answer("Any question", [])
+
+        gen_fb = Generator()
+        res_fb = gen_fb.generate_answer("What is the F1-score?", chunks)
+
+        gen_mock = Generator()
+        mock_client = MagicMock()
+        gen_mock._client = mock_client
+
+        mock_client.interactions.create.return_value = SimpleNamespace(
+            output_text="The encoder achieves 0.914 F1-score [Thoracic Radiograph Anomaly Triage, Methodology, Page 3]."
         )
-    print("--------------------------------------------------------------------------")
-    print(f"Reranker Verification: rerank_applied=True on {rerank_applied_count}/{len(queries)} queries")
-    print(f"Rank Changes from Cross-Encoder Reranking vs Hybrid RRF: {rank_changed_count}/{len(queries)} queries")
-    print("[+] Isolated benchmark completed successfully!")
+        res_grounded = gen_mock.generate_answer("What is the F1-score?", chunks)
+
+        mock_client.interactions.create.return_value = SimpleNamespace(
+            output_text="Dựa trên các tài liệu hiện có, tôi không tìm thấy thông tin về câu hỏi này."
+        )
+        res_abstained = gen_mock.generate_answer("Quantum qubit threshold?", chunks)
+
+        mock_client.interactions.create.return_value = SimpleNamespace(
+            output_text="The encoder achieves 0.914 F1-score with low latency."
+        )
+        res_unverified = gen_mock.generate_answer("What is the F1-score?", chunks)
+    finally:
+        settings.GEMINI_API_KEY = orig_key
+
+    checks = [
+        ("Not Applicable", res_na["faithfulness"]),
+        ("Extractive Fallback", res_fb["faithfulness"]),
+        ("Grounded", res_grounded["faithfulness"]),
+        ("Abstained", res_abstained["faithfulness"]),
+        ("Unverified", res_unverified["faithfulness"]),
+    ]
+    passed = sum(1 for expected, actual in checks if expected == actual)
+    return {
+        "cases_total": len(checks),
+        "cases_passed": passed,
+        "labels": [
+            {"expected": exp, "observed": act, "passed": exp == act}
+            for exp, act in checks
+        ],
+    }
+
+
+def _compute_metrics_for_subset(
+    rows: List[Dict[str, Any]],
+    top_k: int,
+) -> Dict[str, float]:
+    if not rows:
+        return {"count": 0, "recall_at_5": 0.0, "hit_at_5": 0.0, "mrr": 0.0, "ndcg_at_5": 0.0}
+    return {
+        "count": len(rows),
+        "recall_at_5": round(_mean([RAGEvaluator.recall_at_k(r["rel_ids"], r["retrieved_ids"], k=top_k) for r in rows]), 4),
+        "hit_at_5": round(_mean([RAGEvaluator.hit_rate_at_k(r["rel_ids"], r["retrieved_ids"], k=top_k) for r in rows]), 4),
+        "mrr": round(_mean([RAGEvaluator.mrr(r["rel_ids"], r["retrieved_ids"]) for r in rows]), 4),
+        "ndcg_at_5": round(_mean([RAGEvaluator.ndcg_at_k(r["rel_ids"], r["retrieved_ids"], k=top_k) for r in rows]), 4),
+    }
+
+
+def run_rag_benchmark(
+    dataset_path: Path = DEFAULT_DATASET_PATH,
+    model_name: Optional[str] = None,
+    abstention_threshold: float = -6.0,
+    output_json: Path = DEFAULT_OUTPUT_JSON,
+    top_k: int = 5,
+    candidates_k: int = 12,
+) -> Dict[str, Any]:
+    target_model = model_name or settings.DENSE_EMBEDDING_MODEL
+    tracemalloc.start()
+
+    # Guarantee zero paid Gemini API calls during benchmark execution
+    orig_gemini_key = settings.GEMINI_API_KEY
+    settings.GEMINI_API_KEY = ""
+
+    try:
+        dataset = load_eval_dataset(dataset_path)
+        corpus = dataset["corpus"]
+        queries = dataset["queries"]
+        answerable_queries = [q for q in queries if q["relevant_ids"]]
+        unanswerable_queries = [q for q in queries if not q["relevant_ids"]]
+
+        Embedder.reset_instance()
+        embedder = Embedder(dense_model_name=target_model)
+        reranker = Reranker()
+        # Warm up CrossEncoder weights before per-query inference latency measurement
+        _ = reranker.model
+
+        corpus_embeddings = embedder.embed_texts([c["text"] for c in corpus])
+        dense_dim = len(corpus_embeddings[0]["dense"])
+
+        client = QdrantClient(location=":memory:")
+        build_isolated_collection(client, BENCHMARK_COLLECTION, dense_dim=dense_dim)
+        index_isolated_corpus(client, BENCHMARK_COLLECTION, corpus, corpus_embeddings)
+
+        retriever = HybridRetriever(
+            client=client,
+            embedder=embedder,
+            reranker=reranker,
+            collection_name=BENCHMARK_COLLECTION,
+        )
+
+        print("==================================================================================")
+        print("[*] INDEPENDENT MULTI-DOCUMENT RAG BENCHMARK (ISOLATED IN-MEMORY QDRANT)")
+        print("==================================================================================")
+        print(f"Dataset           : {dataset_path.name} ({len(dataset['papers'])} papers, {len(corpus)} chunks, {len(queries)} queries)")
+        print(f"Dense Model       : {target_model} (dim={dense_dim})")
+        print(f"Sparse Model      : {settings.SPARSE_EMBEDDING_MODEL}")
+        print(f"Reranker Model    : {settings.RERANKER_MODEL_NAME}")
+        print(f"Abstention Thresh : {abstention_threshold}")
+        print(f"Retrieval Budget  : candidates_k={candidates_k}, top_k={top_k}\n")
+
+        # Measure per-query embed / retrieval / rerank latencies cleanly on all 20 queries
+        embed_latencies_ms: List[float] = []
+        retrieval_latencies_ms: List[float] = []
+        rerank_latencies_ms: List[float] = []
+        query_vectors: Dict[str, Dict[str, Any]] = {}
+
+        for item in queries:
+            t0 = time.perf_counter()
+            q_emb = embedder.embed_query(item["query"])
+            embed_latencies_ms.append((time.perf_counter() - t0) * 1000.0)
+            query_vectors[item["id"]] = q_emb
+
+        configs = [
+            {"key": "dense", "name": "1. Dense Only"},
+            {"key": "sparse", "name": "2. Sparse Only (BM25)"},
+            {"key": "hybrid", "name": "3. Hybrid (Dense + BM25 RRF)"},
+            {"key": "hybrid_rerank", "name": "4. Hybrid + Cross-Encoder Rerank"},
+        ]
+
+        config_results: List[Dict[str, Any]] = []
+        hybrid_orders: Dict[str, List[str]] = {}
+        rerank_applied_count = 0
+        rank_changed_count = 0
+
+        for cfg in configs:
+            per_query_rows: List[Dict[str, Any]] = []
+            for item in answerable_queries:
+                qid = item["id"]
+                q = item["query"]
+                rel_ids = item["relevant_ids"]
+
+                if cfg["key"] == "dense":
+                    q_res = client.query_points(
+                        collection_name=BENCHMARK_COLLECTION,
+                        query=query_vectors[qid]["dense"],
+                        using="dense",
+                        limit=top_k,
+                    )
+                    retrieved_ids = [str(pt.id) for pt in q_res.points]
+                elif cfg["key"] == "sparse":
+                    sp = query_vectors[qid]["sparse"]
+                    if sp["indices"]:
+                        q_res = client.query_points(
+                            collection_name=BENCHMARK_COLLECTION,
+                            query=SparseVector(indices=sp["indices"], values=sp["values"]),
+                            using="sparse",
+                            limit=top_k,
+                        )
+                        retrieved_ids = [str(pt.id) for pt in q_res.points]
+                    else:
+                        retrieved_ids = []
+                elif cfg["key"] == "hybrid":
+                    t_ret0 = time.perf_counter()
+                    chunks = retriever.retrieve(
+                        query=q,
+                        limit=candidates_k,
+                        candidates_k=candidates_k,
+                        apply_rerank=False,
+                    )
+                    retrieval_latencies_ms.append((time.perf_counter() - t_ret0) * 1000.0)
+                    retrieved_ids = [c["id"] for c in chunks[:top_k]]
+                    hybrid_orders[qid] = retrieved_ids
+                else:
+                    candidate_pool = retriever.retrieve(
+                        query=q,
+                        limit=candidates_k,
+                        candidates_k=candidates_k,
+                        apply_rerank=False,
+                    )
+                    t_rr0 = time.perf_counter()
+                    chunks = reranker.rerank(query=q, candidates=candidate_pool, top_k=top_k)
+                    rerank_latencies_ms.append((time.perf_counter() - t_rr0) * 1000.0)
+                    retrieved_ids = [c["id"] for c in chunks]
+                    if chunks and all(c.get("rerank_applied") is True for c in chunks):
+                        rerank_applied_count += 1
+                    if retrieved_ids != hybrid_orders.get(qid):
+                        rank_changed_count += 1
+
+                per_query_rows.append({
+                    "id": qid,
+                    "category": item["category"],
+                    "rel_ids": rel_ids,
+                    "retrieved_ids": retrieved_ids,
+                })
+
+            overall = _compute_metrics_for_subset(per_query_rows, top_k=top_k)
+            by_category = {
+                cat: _compute_metrics_for_subset(
+                    [r for r in per_query_rows if r["category"] == cat],
+                    top_k=top_k,
+                )
+                for cat in ("english_single", "vietnamese_multilingual", "multi_doc")
+            }
+
+            config_results.append({
+                "key": cfg["key"],
+                "name": cfg["name"],
+                "overall": overall,
+                "by_category": by_category,
+            })
+
+        # Unanswerable query abstention: BEFORE (threshold=None) vs AFTER (threshold=abstention_threshold)
+        abstention_before_scores: List[float] = []
+        abstention_after_scores: List[float] = []
+        unanswerable_details: List[Dict[str, Any]] = []
+
+        for item in unanswerable_queries:
+            q = item["query"]
+            before_chunks = retriever.retrieve(
+                query=q,
+                limit=top_k,
+                candidates_k=candidates_k,
+                apply_rerank=True,
+                min_relevance_score=None,
+            )
+            after_chunks = retriever.retrieve(
+                query=q,
+                limit=top_k,
+                candidates_k=candidates_k,
+                apply_rerank=True,
+                min_relevance_score=abstention_threshold,
+            )
+            before_abstained = len(before_chunks) == 0
+            after_abstained = len(after_chunks) == 0
+            abstention_before_scores.append(RAGEvaluator.abstention_accuracy(True, before_abstained))
+            abstention_after_scores.append(RAGEvaluator.abstention_accuracy(True, after_abstained))
+            top_score = before_chunks[0].get("rerank_score") if before_chunks else None
+            unanswerable_details.append({
+                "id": item["id"],
+                "top_rerank_score": round(float(top_score), 4) if top_score is not None else None,
+                "before_returned": len(before_chunks),
+                "after_returned": len(after_chunks),
+                "before_abstained": before_abstained,
+                "after_abstained": after_abstained,
+            })
+
+        abstention_summary = {
+            "num_unanswerable": len(unanswerable_queries),
+            "threshold_before": None,
+            "accuracy_before": round(_mean(abstention_before_scores), 4),
+            "threshold_after": abstention_threshold,
+            "accuracy_after": round(_mean(abstention_after_scores), 4),
+            "details": unanswerable_details,
+        }
+
+        citation_summary = evaluate_citation_correctness()
+        faithfulness_summary = evaluate_faithfulness_labels()
+
+        _, tracemalloc_peak_bytes = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+        peak_rss_mb = _get_peak_rss_mb()
+
+        latency_summary = {
+            "embed_ms": {
+                "p50": _percentile(embed_latencies_ms, 50),
+                "p95": _percentile(embed_latencies_ms, 95),
+            },
+            "retrieval_ms": {
+                "p50": _percentile(retrieval_latencies_ms, 50),
+                "p95": _percentile(retrieval_latencies_ms, 95),
+            },
+            "rerank_ms": {
+                "p50": _percentile(rerank_latencies_ms, 50),
+                "p95": _percentile(rerank_latencies_ms, 95),
+            },
+            "peak_rss_mb": peak_rss_mb,
+            "tracemalloc_peak_mb": round(tracemalloc_peak_bytes / (1024.0 * 1024.0), 2),
+        }
+
+        report = {
+            "model": target_model,
+            "sparse_model": settings.SPARSE_EMBEDDING_MODEL,
+            "reranker_model": settings.RERANKER_MODEL_NAME,
+            "dataset": str(dataset_path),
+            "corpus_papers": len(dataset["papers"]),
+            "corpus_chunks": len(corpus),
+            "total_queries": len(queries),
+            "answerable_queries": len(answerable_queries),
+            "unanswerable_queries": len(unanswerable_queries),
+            "top_k": top_k,
+            "candidates_k": candidates_k,
+            "retrieval_configs": config_results,
+            "reranker_verification": {
+                "rerank_applied_queries": rerank_applied_count,
+                "answerable_queries": len(answerable_queries),
+                "rank_changes_vs_hybrid": rank_changed_count,
+            },
+            "abstention": abstention_summary,
+            "citation_correctness": citation_summary,
+            "faithfulness_verification": faithfulness_summary,
+            "performance": latency_summary,
+        }
+
+        print("----------------------------------------------------------------------------------")
+        print(f"{'Pipeline Configuration':<34} | {'Recall@5':<8} | {'Hit@5':<7} | {'MRR':<7} | {'nDCG@5':<7}")
+        print("----------------------------------------------------------------------------------")
+        for r in config_results:
+            ov = r["overall"]
+            print(
+                f"{r['name']:<34} | {ov['recall_at_5']:<8.3f} | {ov['hit_at_5']:<7.3f} | "
+                f"{ov['mrr']:<7.3f} | {ov['ndcg_at_5']:<7.3f}"
+            )
+        print("----------------------------------------------------------------------------------")
+
+        print("\nCategory Breakdown (Recall@5 / Hit@5 / MRR / nDCG@5):")
+        for r in config_results:
+            print(f"  {r['name']}:")
+            for cat in ("english_single", "vietnamese_multilingual", "multi_doc"):
+                m = r["by_category"][cat]
+                print(
+                    f"    - {cat:<24} (n={m['count']}): "
+                    f"Recall@5={m['recall_at_5']:.3f}  Hit@5={m['hit_at_5']:.3f}  "
+                    f"MRR={m['mrr']:.3f}  nDCG@5={m['ndcg_at_5']:.3f}"
+                )
+
+        print(
+            f"\nReranker Verification: rerank_applied=True on {rerank_applied_count}/{len(answerable_queries)} "
+            f"answerable queries | Rank changes vs Hybrid RRF: {rank_changed_count}/{len(answerable_queries)}"
+        )
+        print(
+            f"Abstention Accuracy (4 unanswerable queries): "
+            f"BEFORE (threshold=None) = {abstention_summary['accuracy_before']:.3f} -> "
+            f"AFTER (threshold={abstention_threshold}) = {abstention_summary['accuracy_after']:.3f}"
+        )
+        for d in unanswerable_details:
+            print(
+                f"    - {d['id']}: top_rerank_score={d['top_rerank_score']} | "
+                f"before_returned={d['before_returned']} -> after_returned={d['after_returned']}"
+            )
+        print(
+            f"Citation Correctness (6 cases): passed={citation_summary['cases_passed']}/{citation_summary['cases_total']} | "
+            f"Precision={citation_summary['precision']:.3f}  Recall={citation_summary['recall']:.3f}  "
+            f"False-Citation-Rate={citation_summary['false_citation_rate']:.3f}"
+        )
+        print(
+            f"Faithfulness Verification: {faithfulness_summary['cases_passed']}/{faithfulness_summary['cases_total']} "
+            f"({', '.join(lbl['observed'] for lbl in faithfulness_summary['labels'])})"
+        )
+        print(
+            f"Latency (ms) & Memory: "
+            f"embed p50={latency_summary['embed_ms']['p50']} p95={latency_summary['embed_ms']['p95']} | "
+            f"retrieval p50={latency_summary['retrieval_ms']['p50']} p95={latency_summary['retrieval_ms']['p95']} | "
+            f"rerank p50={latency_summary['rerank_ms']['p50']} p95={latency_summary['rerank_ms']['p95']} | "
+            f"Peak RSS={peak_rss_mb} MB (Python tracemalloc peak={latency_summary['tracemalloc_peak_mb']} MB)"
+        )
+
+        output_json.parent.mkdir(parents=True, exist_ok=True)
+        with open(output_json, "w", encoding="utf-8") as f:
+            json.dump(report, f, indent=2, ensure_ascii=False)
+        print(f"\n[+] Saved benchmark report to {output_json}")
+
+        client.close()
+        return report
+    finally:
+        if tracemalloc.is_tracing():
+            tracemalloc.stop()
+        settings.GEMINI_API_KEY = orig_gemini_key
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Independent multi-document RAG benchmark using isolated :memory: Qdrant."
+    )
+    parser.add_argument(
+        "--dataset",
+        type=Path,
+        default=DEFAULT_DATASET_PATH,
+        help="Path to evaluation dataset JSON.",
+    )
+    parser.add_argument(
+        "--model",
+        default=settings.DENSE_EMBEDDING_MODEL,
+        help="Dense FastEmbed model name (default: settings.DENSE_EMBEDDING_MODEL).",
+    )
+    parser.add_argument(
+        "--abstention-threshold",
+        type=float,
+        default=-6.0,
+        help="Minimum Cross-Encoder score threshold for unanswerable abstention (default: -6.0).",
+    )
+    parser.add_argument(
+        "--output-json",
+        type=Path,
+        default=DEFAULT_OUTPUT_JSON,
+        help="Output JSON path for benchmark results.",
+    )
+    return parser.parse_args()
 
 
 if __name__ == "__main__":
-    run_rag_benchmark()
+    args = parse_args()
+    run_rag_benchmark(
+        dataset_path=args.dataset,
+        model_name=args.model,
+        abstention_threshold=args.abstention_threshold,
+        output_json=args.output_json,
+    )

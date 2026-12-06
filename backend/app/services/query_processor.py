@@ -76,7 +76,8 @@ class QueryProcessor:
         query: str,
         filters: Optional[Dict[str, Any]] = None,
         limit: int = 5,
-        candidates_k: int = 15
+        candidates_k: int = 15,
+        min_relevance_score: Optional[float] = None,
     ) -> List[Dict[str, Any]]:
         """
         Executes Multi-Query Retrieval:
@@ -126,8 +127,23 @@ class QueryProcessor:
         merged_list.sort(key=lambda c: c.get("rrf_score", 0.0), reverse=True)
 
         # Final Cross-Encoder Rerank against original user query
-        return self.retriever.reranker.rerank(
+        reranked = self.retriever.reranker.rerank(
             query=query,
             candidates=merged_list[:candidates_k * 2],
             top_k=limit
         )
+        threshold = (
+            settings.RERANK_MIN_RELEVANCE_SCORE
+            if min_relevance_score is None
+            else min_relevance_score
+        )
+        if threshold is not None:
+            reranked = [
+                item
+                for item in reranked
+                if not (
+                    item.get("rerank_applied")
+                    and float(item.get("rerank_score", 0.0)) < threshold
+                )
+            ]
+        return reranked

@@ -1,3 +1,4 @@
+import importlib.util
 import logging
 import os
 import secrets
@@ -24,6 +25,31 @@ def resolve_project_path(raw: str) -> str:
     return str((PROJECT_ROOT / p).resolve())
 
 
+def normalize_database_url(url: str) -> str:
+    """Normalize PostgreSQL URLs to match whichever DBAPI driver (psycopg v3 or psycopg2) is installed."""
+    cleaned = (url or "").strip()
+    if not cleaned:
+        return cleaned
+    lower = cleaned.lower()
+    if lower.startswith("postgres://"):
+        cleaned = "postgresql://" + cleaned[len("postgres://") :]
+        lower = cleaned.lower()
+
+    has_psycopg = importlib.util.find_spec("psycopg") is not None
+    has_psycopg2 = importlib.util.find_spec("psycopg2") is not None
+
+    if lower.startswith("postgresql://"):
+        if has_psycopg:
+            return "postgresql+psycopg://" + cleaned[len("postgresql://") :]
+        if has_psycopg2:
+            return "postgresql+psycopg2://" + cleaned[len("postgresql://") :]
+    elif lower.startswith("postgresql+psycopg2://") and not has_psycopg2 and has_psycopg:
+        return "postgresql+psycopg://" + cleaned[len("postgresql+psycopg2://") :]
+    elif lower.startswith("postgresql+psycopg://") and not has_psycopg and has_psycopg2:
+        return "postgresql+psycopg2://" + cleaned[len("postgresql+psycopg://") :]
+    return cleaned
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=str(PROJECT_ROOT / ".env"), extra="ignore")
 
@@ -38,6 +64,9 @@ class Settings(BaseSettings):
 
     # Database
     DATABASE_URL: str = "postgresql://user:password123@localhost:5432/research_db"
+    DB_POOL_SIZE: int = 5
+    DB_MAX_OVERFLOW: int = 10
+    DB_POOL_RECYCLE: int = 1800
 
     # Qdrant Vector Database
     QDRANT_HOST: str = "localhost"
@@ -56,6 +85,7 @@ class Settings(BaseSettings):
     )
     ALLOW_LOCAL_FALLBACK: Optional[bool] = None
     MAX_UPLOAD_SIZE_MB: int = 25
+    LOG_LEVEL: str = "INFO"
 
     # Authentication & Token Controls
     JWT_SECRET_KEY: str = ""
@@ -63,19 +93,27 @@ class Settings(BaseSettings):
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     JWT_REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     COOKIE_SECURE: Optional[bool] = None
+    RATE_LIMIT_MAX_KEYS: int = 10000
+    TRUSTED_PROXIES: List[str] = Field(default_factory=list)
+    API_RATE_LIMIT_MAX_REQUESTS: int = 60
+    API_RATE_LIMIT_WINDOW_SECONDS: int = 60
     AUTH_RATE_LIMIT_MAX_ATTEMPTS: int = 15
     AUTH_RATE_LIMIT_WINDOW_SECONDS: int = 60
     MAX_FAILED_LOGIN_ATTEMPTS: int = 5
     ACCOUNT_LOCKOUT_MINUTES: int = 15
 
     # Embedding Models
-    # Default to bge-small (384 dim) for fast CPU inference, configurable to bge-large (1024 dim)
+    # Default to BAAI/bge-small-en-v1.5 (384 dim) for fast CPU inference;
+    # configurable via env (e.g. BAAI/bge-m3 with DENSE_EMBEDDING_DIM=1024).
     DENSE_EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
     DENSE_EMBEDDING_DIM: int = 384
     SPARSE_EMBEDDING_MODEL: str = "Qdrant/bm25"
+    MODEL_CACHE_DIR: str = "./data/model_cache"
+    OFFLINE_MODE: bool = False
 
     # Reranker Model
     RERANKER_MODEL_NAME: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    RERANK_MIN_RELEVANCE_SCORE: Optional[float] = None
 
     UPLOAD_DIR: str = "./data/papers"
 
@@ -101,6 +139,22 @@ class Settings(BaseSettings):
         if self.COOKIE_SECURE is not None:
             return self.COOKIE_SECURE
         return not self.local_fallback_enabled
+
+    @property
+    def resolved_model_cache_dir(self) -> str:
+        return resolve_project_path(self.MODEL_CACHE_DIR)
+
+    @property
+    def is_offline_mode(self) -> bool:
+        return (
+            bool(self.OFFLINE_MODE)
+            or os.environ.get("HF_HUB_OFFLINE", "").strip().lower() in {"1", "true", "yes"}
+            or os.environ.get("TRANSFORMERS_OFFLINE", "").strip().lower() in {"1", "true", "yes"}
+        )
+
+    @property
+    def normalized_database_url(self) -> str:
+        return normalize_database_url(self.DATABASE_URL)
 
     def get_effective_jwt_secret(self) -> str:
         secret = (self.JWT_SECRET_KEY or "").strip()

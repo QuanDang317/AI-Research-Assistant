@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.core.rate_limit import enforce_api_rate_limit
 from app.db.session import get_db
 from app.models.conversation import Conversation
 from app.models.message import Message
@@ -51,6 +52,7 @@ def chat_with_papers(
     request: ChatRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    _: None = Depends(enforce_api_rate_limit),
 ):
     """
     Q&A endpoint: Retrieves relevant chunks using Hybrid Search & Reranking,

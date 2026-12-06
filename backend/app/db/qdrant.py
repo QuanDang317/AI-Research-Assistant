@@ -1,21 +1,15 @@
+from __future__ import annotations
+
 import logging
 import socket
 import threading
 import weakref
-from typing import Any, Dict, List, Optional, Set, Tuple
-from qdrant_client import QdrantClient
-from qdrant_client.models import (
-    Distance,
-    FieldCondition,
-    Filter,
-    MatchValue,
-    Modifier,
-    PointStruct,
-    SparseVector,
-    SparseVectorParams,
-    VectorParams,
-)
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Set, Tuple
+
 from app.config import settings
+
+if TYPE_CHECKING:
+    from qdrant_client import QdrantClient
 
 logger = logging.getLogger(__name__)
 
@@ -70,6 +64,8 @@ def get_qdrant_client() -> QdrantClient:
     with _qdrant_lock:
         if _qdrant_client_instance is not None:
             return _qdrant_client_instance
+
+        from qdrant_client import QdrantClient
 
         client_kwargs: Dict[str, Any] = {
             "host": settings.QDRANT_HOST,
@@ -270,6 +266,57 @@ def _mark_collection_initialized(client: Any, target_collection: str) -> None:
         _initialized_collections_fallback.add((id(client), target_collection))
 
 
+def _collection_exists(client: Any, target_collection: str) -> bool:
+    collections = client.get_collections().collections
+    if any(c.name == target_collection for c in collections):
+        return True
+    try:
+        client.get_collection(collection_name=target_collection)
+        return True
+    except Exception:
+        return False
+
+
+def _extract_dense_dim(info: Any) -> Optional[int]:
+    vectors_cfg = info.config.params.vectors
+    if isinstance(vectors_cfg, dict) and "dense" in vectors_cfg:
+        return getattr(vectors_cfg["dense"], "size", None)
+    if hasattr(vectors_cfg, "size"):
+        return vectors_cfg.size
+    return None
+
+
+def get_collection_vector_info(
+    client: Optional[QdrantClient] = None,
+    collection_name: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Inspect vector configuration and point count of a Qdrant collection."""
+    if client is None:
+        client = get_qdrant_client()
+
+    target_collection = collection_name or settings.QDRANT_COLLECTION_NAME
+    expected_dim = settings.DENSE_EMBEDDING_DIM
+    if not _collection_exists(client, target_collection):
+        return {
+            "exists": False,
+            "dense_dim": None,
+            "points_count": 0,
+            "expected_dim": expected_dim,
+            "compatible": False,
+        }
+
+    info = client.get_collection(collection_name=target_collection)
+    dense_dim = _extract_dense_dim(info)
+    points_count = int(getattr(info, "points_count", 0) or 0)
+    return {
+        "exists": True,
+        "dense_dim": dense_dim,
+        "points_count": points_count,
+        "expected_dim": expected_dim,
+        "compatible": dense_dim == expected_dim,
+    }
+
+
 def init_qdrant_collection(
     client: Optional[QdrantClient] = None,
     collection_name: Optional[str] = None,
@@ -286,10 +333,16 @@ def init_qdrant_collection(
         if _is_collection_initialized(client, target_collection):
             return
 
-        collections = client.get_collections().collections
-        exists = any(c.name == target_collection for c in collections)
+        exists = _collection_exists(client, target_collection)
 
         if not exists:
+            from qdrant_client.models import (
+                Distance,
+                Modifier,
+                SparseVectorParams,
+                VectorParams,
+            )
+
             client.create_collection(
                 collection_name=target_collection,
                 vectors_config={
@@ -313,17 +366,14 @@ def init_qdrant_collection(
             return
 
         info = client.get_collection(collection_name=target_collection)
-        vectors_cfg = info.config.params.vectors
-        existing_dim: Optional[int] = None
-        if isinstance(vectors_cfg, dict) and "dense" in vectors_cfg:
-            existing_dim = getattr(vectors_cfg["dense"], "size", None)
-        elif hasattr(vectors_cfg, "size"):
-            existing_dim = vectors_cfg.size
+        existing_dim = _extract_dense_dim(info)
 
         if existing_dim is not None and existing_dim != settings.DENSE_EMBEDDING_DIM:
             raise ValueError(
                 f"Qdrant collection '{target_collection}' dense vector dimension mismatch: "
-                f"expected {settings.DENSE_EMBEDDING_DIM}, found {existing_dim}."
+                f"expected {settings.DENSE_EMBEDDING_DIM} (model '{settings.DENSE_EMBEDDING_MODEL}'), "
+                f"found {existing_dim}. Run `python backend/scripts/reindex_qdrant.py` to perform "
+                "a safe blue-green reindex without dropping existing data."
             )
 
         _mark_collection_initialized(client, target_collection)
@@ -350,6 +400,8 @@ def upsert_chunks_to_qdrant(
 
     target_collection = collection_name or settings.QDRANT_COLLECTION_NAME
     init_qdrant_collection(client, collection_name=target_collection)
+
+    from qdrant_client.models import PointStruct, SparseVector
 
     points: List[PointStruct] = []
     point_ids: List[str] = []
@@ -408,14 +460,15 @@ def delete_paper_vectors(
         client = get_qdrant_client()
 
     target_collection = collection_name or settings.QDRANT_COLLECTION_NAME
-    collections = client.get_collections().collections
-    if not any(c.name == target_collection for c in collections):
+    if not _collection_exists(client, target_collection):
         logger.info(
             "Qdrant collection '%s' does not exist; skipping delete for paper '%s'.",
             target_collection,
             paper_id,
         )
         return
+
+    from qdrant_client.models import FieldCondition, Filter, MatchValue
 
     must_conditions = [
         FieldCondition(

@@ -2,6 +2,7 @@ import hashlib
 import logging
 import os
 import uuid
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
@@ -12,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.config import resolve_project_path, settings
+from app.core.rate_limit import enforce_api_rate_limit
 from app.db.qdrant import delete_paper_vectors, get_qdrant_client, upsert_chunks_to_qdrant
 from app.db.session import get_db
 from app.models.chunk import Chunk
@@ -31,11 +33,46 @@ parser = PDFParser()
 chunker = SemanticChunker(target_word_size=400, overlap_word_size=50)
 embedder = Embedder()
 
-_RECOVERABLE_STATUSES = {"failed", "processing", "no_text"}
+_RECOVERABLE_STATUSES = {"failed", "no_text"}
+_STALE_PROCESSING_SECONDS = 600
+
+
+def _is_recoverable_paper(paper: Paper) -> bool:
+    """Allow re-indexing failed/no_text papers or stale processing records without clobbering active uploads."""
+    if paper.status in _RECOVERABLE_STATUSES:
+        return True
+    if paper.status == "processing":
+        ref_time = paper.updated_at or paper.created_at
+        if ref_time is None:
+            return False
+        if ref_time.tzinfo is None:
+            ref_time = ref_time.replace(tzinfo=timezone.utc)
+        age_seconds = (datetime.now(timezone.utc) - ref_time).total_seconds()
+        return age_seconds >= _STALE_PROCESSING_SECONDS
+    return False
 
 
 def compute_file_hash(file_bytes: bytes) -> str:
     return hashlib.sha256(file_bytes).hexdigest()
+
+
+def _write_file_atomic(dest_path: str, content: bytes) -> None:
+    """Write file bytes to a temporary sibling file and atomically replace destination."""
+    parent = os.path.dirname(dest_path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    tmp_path = f"{dest_path}.{uuid.uuid4().hex}.tmp"
+    try:
+        with open(tmp_path, "wb") as f:
+            f.write(content)
+        os.replace(tmp_path, dest_path)
+    except Exception:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+        raise
 
 
 def _resolve_paper_path(raw_path: Optional[str]) -> str:
@@ -185,6 +222,7 @@ async def upload_paper(
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    _: None = Depends(enforce_api_rate_limit),
 ):
     """
     Upload a research paper PDF, validate size and magic header, extract text & metadata,
@@ -208,7 +246,7 @@ async def upload_paper(
     if not content.startswith(b"%PDF-"):
         raise HTTPException(status_code=400, detail="Invalid PDF file header.")
 
-    file_hash = compute_file_hash(content)
+    file_hash = await run_in_threadpool(compute_file_hash, content)
 
     # Check duplicate or recover incomplete/failed record for this owner
     existing_paper = (
@@ -220,14 +258,13 @@ async def upload_paper(
         if existing_paper.status == "ready":
             return existing_paper
 
-        if existing_paper.status in _RECOVERABLE_STATUSES:
+        if _is_recoverable_paper(existing_paper):
             upload_dir = resolve_project_path(settings.UPLOAD_DIR)
             os.makedirs(upload_dir, exist_ok=True)
             resolved_existing_path = _resolve_paper_path(existing_paper.file_path)
             if not resolved_existing_path or not os.path.exists(resolved_existing_path):
                 disk_path = os.path.join(upload_dir, f"{existing_paper.id}.pdf")
-                with open(disk_path, "wb") as f:
-                    f.write(content)
+                await run_in_threadpool(_write_file_atomic, disk_path, content)
                 existing_paper.file_path = os.path.join(
                     settings.UPLOAD_DIR, f"{existing_paper.id}.pdf"
                 ).replace("\\", "/")
@@ -262,8 +299,7 @@ async def upload_paper(
     disk_path = os.path.join(upload_dir, safe_filename)
     stored_file_path = os.path.join(settings.UPLOAD_DIR, safe_filename).replace("\\", "/")
 
-    with open(disk_path, "wb") as f:
-        f.write(content)
+    await run_in_threadpool(_write_file_atomic, disk_path, content)
 
     # 1. Parse PDF off event loop
     try:
@@ -310,6 +346,7 @@ async def upload_paper(
 async def seed_sample_papers(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    _: None = Depends(enforce_api_rate_limit),
 ):
     """
     Seed the built-in sample research paper library for the authenticated user.
@@ -331,6 +368,7 @@ async def reindex_paper(
     paper_id: str,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    _: None = Depends(enforce_api_rate_limit),
 ):
     """
     Idempotently re-run parsing, chunking, embedding, and Qdrant indexing for an existing paper.

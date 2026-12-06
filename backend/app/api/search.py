@@ -1,6 +1,7 @@
 import logging
 from fastapi import APIRouter, Depends, HTTPException
 from app.api.deps import get_current_user
+from app.core.rate_limit import enforce_api_rate_limit
 from app.models.user import User
 from app.schemas.chat import (
     SearchRequest,
@@ -31,6 +32,7 @@ query_processor = QueryProcessor(retriever=retriever)
 def search_papers(
     request: SearchRequest,
     current_user: User = Depends(get_current_user),
+    _: None = Depends(enforce_api_rate_limit),
 ):
     """
     Search indexed research papers using Hybrid Search (Dense + Sparse BM25),

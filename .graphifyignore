@@ -1,0 +1,14 @@
+.env*
+*.pem
+*.key
+*.db
+*.db-*
+*.sqlite*
+*.log
+data/
+backups/
+node_modules/
+.venv/
+graphify-out/
+.pytest_cache/
+__pycache__/

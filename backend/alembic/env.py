@@ -12,7 +12,7 @@ BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
-from app.config import settings  # noqa: E402
+from app.config import normalize_database_url, settings  # noqa: E402
 from app.db.session import Base, _redact_database_url, enable_sqlite_foreign_keys  # noqa: E402
 import app.models  # noqa: E402, F401
 
@@ -26,7 +26,8 @@ target_metadata = Base.metadata
 
 
 def _resolve_database_url() -> str:
-    return os.environ.get("DATABASE_URL") or config.get_main_option("sqlalchemy.url") or settings.DATABASE_URL
+    raw = os.environ.get("DATABASE_URL") or config.get_main_option("sqlalchemy.url") or settings.DATABASE_URL
+    return normalize_database_url(raw)
 
 
 def _create_migration_engine() -> Engine:

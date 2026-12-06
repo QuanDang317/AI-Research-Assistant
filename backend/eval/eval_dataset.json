@@ -1,0 +1,435 @@
+{
+  "metadata": {
+    "name": "independent_multi_doc_rag_benchmark_v1",
+    "description": "Independent 8-paper, 28-chunk academic evaluation dataset with hard negatives, pure Vietnamese cross-lingual queries, 2-doc comparison queries, and unanswerable abstention queries.",
+    "num_papers": 8,
+    "num_chunks": 28,
+    "num_queries": 20
+  },
+  "papers": [
+    {
+      "paper_id": "eval_p_radiology",
+      "title": "Thoracic Radiograph Anomaly Triage Using Hierarchical Residual Encoders",
+      "authors": ["Elena Vance", "Huy Nguyen"],
+      "year": 2023,
+      "field": "Clinical Radiology"
+    },
+    {
+      "paper_id": "eval_p_legal",
+      "title": "Statute-Grounded Legal Question Answering via Reciprocal Rank Fusion and RAG",
+      "authors": ["Marcus Sterling", "Priya Nair"],
+      "year": 2024,
+      "field": "Legal QA"
+    },
+    {
+      "paper_id": "eval_p_irrigation",
+      "title": "Evapotranspiration-Driven Drip Scheduling with Soil Moisture Transformers",
+      "authors": ["Carlos Mendoza", "Linh Pham"],
+      "year": 2023,
+      "field": "Precision Irrigation"
+    },
+    {
+      "paper_id": "eval_p_quantization",
+      "title": "Mixed-Precision INT4 Quantization of LoRA-Adapted Vision Backbones on Microcontrollers",
+      "authors": ["Kenji Takahashi", "Sophia Weber"],
+      "year": 2024,
+      "field": "Edge Quantization"
+    },
+    {
+      "paper_id": "eval_p_fedhealth",
+      "title": "Privacy-Preserving Federated EHR Survival Modeling Across Multi-Hospital Cohorts",
+      "authors": ["Amara Okafor", "David Chen"],
+      "year": 2024,
+      "field": "Federated Healthcare"
+    },
+    {
+      "paper_id": "eval_p_wildfire",
+      "title": "Thermal-Infrared Wildfire Perimeter Segmentation from Geostationary CubeSats",
+      "authors": ["Nadia Lindqvist", "Mateo Silva"],
+      "year": 2023,
+      "field": "Wildfire Remote Sensing"
+    },
+    {
+      "paper_id": "eval_p_lidar",
+      "title": "Sparse Voxel Pillar Fusion for Adverse-Weather 3D LiDAR Object Detection",
+      "authors": ["Julian Becker", "Tuan Hoang"],
+      "year": 2024,
+      "field": "Autonomous LiDAR"
+    },
+    {
+      "paper_id": "eval_p_sciret",
+      "title": "Cross-Domain Citation Verification with Calibrated Dense-Sparse Fusion",
+      "authors": ["Hannah Brooks", "Arjun Mehta"],
+      "year": 2025,
+      "field": "Scientific Retrieval"
+    }
+  ],
+  "chunks": [
+    {
+      "id": "rad_c1",
+      "paper_id": "eval_p_radiology",
+      "section": "Abstract",
+      "page_start": 1,
+      "page_end": 1,
+      "text": "Emergency radiology departments face severe reading backlogs when triaging acute thoracic findings on chest radiographs. We compare a ResNet-50 backbone against a ViT patch encoder across 42,000 de-identified frontal chest X-rays from three tertiary clinics."
+    },
+    {
+      "id": "rad_c2",
+      "paper_id": "eval_p_radiology",
+      "section": "Methodology",
+      "page_start": 3,
+      "page_end": 4,
+      "text": "Our hierarchical ResNet-50 encoder extracts multi-scale pleural feature pyramids fused with lung-zone attention maps. On pneumothorax and pleural effusion triage, the multi-scale ResNet-50 head cuts missed collapsed-lung alerts by 31% and reaches an F1-score of 0.914 at 14.2 ms latency per chest radiograph."
+    },
+    {
+      "id": "rad_c3",
+      "paper_id": "eval_p_radiology",
+      "section": "Experiments",
+      "page_start": 6,
+      "page_end": 7,
+      "text": "In contrast to ResNet-50, the ViT baseline exhibits higher IoU variance on small apical lesions and requires 38.6 ms latency on a single clinical GPU, achieving an F1-score of 0.872 under identical class-imbalance weighting."
+    },
+    {
+      "id": "rad_c4",
+      "paper_id": "eval_p_radiology",
+      "section": "Limitations",
+      "page_start": 9,
+      "page_end": 9,
+      "text": "Portable anteroposterior bedside radiographs with heavy pacemaker hardware occasionally trigger false-positive mediastinal flags, requiring radiologist confirmation before automated ICU escalation."
+    },
+    {
+      "id": "leg_c1",
+      "paper_id": "eval_p_legal",
+      "section": "Introduction",
+      "page_start": 1,
+      "page_end": 2,
+      "text": "Statutory legal QA demands exact provenance to municipal codes and appellate holdings rather than parametric memorization. We build a RAG corpus of 185,000 parliamentary statutes and administrative rulings indexed with dense and lexical vectors."
+    },
+    {
+      "id": "leg_c2",
+      "paper_id": "eval_p_legal",
+      "section": "Architecture",
+      "page_start": 4,
+      "page_end": 5,
+      "text": "To retrieve exact statutory section numbers alongside paraphrased obligations, our legal RAG pipeline merges dense semantic vectors and sparse lexical matches via Reciprocal Rank Fusion (RRF) with smoothing constant k=60, followed by a LoRA-adapted legal cross-encoder."
+    },
+    {
+      "id": "leg_c3",
+      "paper_id": "eval_p_legal",
+      "section": "Evaluation",
+      "page_start": 7,
+      "page_end": 8,
+      "text": "With LoRA rank r=16 applied to attention projections, the legal RAG verifier achieves an F1-score of 0.889 on contract-clause citation entailment with 92.4 ms end-to-end retrieval latency, outperforming uncalibrated dense-only search by 11.3 points."
+    },
+    {
+      "id": "irr_c1",
+      "paper_id": "eval_p_irrigation",
+      "section": "Introduction",
+      "page_start": 1,
+      "page_end": 1,
+      "text": "Semi-arid orchard cultivation suffers groundwater depletion when fixed-timer drip valves ignore microclimate evapotranspiration shifts. We instrument 64 citrus plots with dielectric soil-moisture probes and sap-flow loggers."
+    },
+    {
+      "id": "irr_c2",
+      "paper_id": "eval_p_irrigation",
+      "section": "Experiments",
+      "page_start": 5,
+      "page_end": 6,
+      "text": "Using a temporal ViT-inspired sequence encoder driven by Penman-Monteith evapotranspiration and root-zone dielectric telemetry, closed-loop drip scheduling reduces seasonal irrigation water consumption by 28.4% in citrus orchards while preserving fruit sugar Brix."
+    },
+    {
+      "id": "irr_c3",
+      "paper_id": "eval_p_irrigation",
+      "section": "Ablation",
+      "page_start": 7,
+      "page_end": 8,
+      "text": "Replacing the temporal sequence encoder with a ResNet-50 1D proxy increases root-zone moisture forecast error by 19%, though edge gateway inference latency remains under 6.5 ms with an anomaly-valve IoU of 0.781."
+    },
+    {
+      "id": "qnt_c1",
+      "paper_id": "eval_p_quantization",
+      "section": "Abstract",
+      "page_start": 1,
+      "page_end": 1,
+      "text": "Deploying adapted ResNet-50 and ViT vision models on battery-powered microcontrollers is bottlenecked by SRAM capacity and off-chip flash bandwidth. We investigate post-training mixed-precision INT4 quantization of LoRA adapter weights."
+    },
+    {
+      "id": "qnt_c2",
+      "paper_id": "eval_p_quantization",
+      "section": "Method",
+      "page_start": 3,
+      "page_end": 4,
+      "text": "Instead of merging LoRA matrices prior to uniform quantization, we fold scale factors per output channel and retain sensitivity-ranked residual blocks in INT8 while compressing 84% of convolutional and attention projections to INT4."
+    },
+    {
+      "id": "qnt_c3",
+      "paper_id": "eval_p_quantization",
+      "section": "Results",
+      "page_start": 6,
+      "page_end": 7,
+      "text": "On an STM32H7 microcontroller, mixed-precision INT4 quantization with unfused LoRA rank-8 adapters cuts flash footprint by 3.7x, delivers 18.4 ms inference latency for ResNet-50 (versus 51.2 ms for ViT-Tiny), and retains an F1-score of 0.903 with only 0.6% degradation."
+    },
+    {
+      "id": "qnt_c4",
+      "paper_id": "eval_p_quantization",
+      "section": "Comparison",
+      "page_start": 8,
+      "page_end": 8,
+      "text": "Uniform INT4 quantization without sensitivity-guided INT8 fallback collapses ViT attention entropy, dropping F1-score below 0.71 and degrading bounding-box IoU by 14.8 points."
+    },
+    {
+      "id": "fed_c1",
+      "paper_id": "eval_p_fedhealth",
+      "section": "Introduction",
+      "page_start": 1,
+      "page_end": 2,
+      "text": "Cross-hospital longitudinal electronic health record (EHR) survival modeling cannot centralize patient records due to strict statutory privacy regulations. We coordinate 12 cardiology centers using federated Cox proportional-hazards adapters."
+    },
+    {
+      "id": "fed_c2",
+      "paper_id": "eval_p_fedhealth",
+      "section": "Methodology",
+      "page_start": 3,
+      "page_end": 4,
+      "text": "Each hospital fine-tunes lightweight LoRA clinical sequence adapters locally and transmits only clipped, Gaussian-noised low-rank updates rather than raw lab trajectories or full transformer checkpoints."
+    },
+    {
+      "id": "fed_c3",
+      "paper_id": "eval_p_fedhealth",
+      "section": "Privacy & Results",
+      "page_start": 6,
+      "page_end": 7,
+      "text": "Under Renyi differential privacy with total budget epsilon=2.4 across 40 federation rounds, federated EHR survival modeling achieves a time-dependent F1-score of 0.861, a survival concordance index of 0.842, median round synchronization latency of 410 ms, and median survival-time error of 4.8 months."
+    },
+    {
+      "id": "wld_c1",
+      "paper_id": "eval_p_wildfire",
+      "section": "Introduction",
+      "page_start": 1,
+      "page_end": 1,
+      "text": "Rapid containment of crown wildfires requires sub-minute perimeter mapping before smoke plumes obscure optical RGB bands. We process 3.9-micrometer mid-wave and 11-micrometer thermal-infrared channels from geostationary CubeSat payloads."
+    },
+    {
+      "id": "wld_c2",
+      "paper_id": "eval_p_wildfire",
+      "section": "Experiments",
+      "page_start": 4,
+      "page_end": 5,
+      "text": "A ResNet-50 encoder paired with dual-band thermal-infrared attention skips delineates active wildfire perimeters at 0.846 IoU and 0.901 F1-score with an end-to-end onboard detection latency of 220 milliseconds per 2048x2048 CubeSat tile."
+    },
+    {
+      "id": "wld_c3",
+      "paper_id": "eval_p_wildfire",
+      "section": "Ablation",
+      "page_start": 6,
+      "page_end": 7,
+      "text": "Replacing the ResNet-50 backbone with a ViT-Base encoder improves perimeter IoU marginally to 0.851 under clear skies but increases onboard CubeSat latency to 790 ms and misses thin flaming fronts in dense cirrus cloud cover."
+    },
+    {
+      "id": "ldr_c1",
+      "paper_id": "eval_p_lidar",
+      "section": "Introduction",
+      "page_start": 1,
+      "page_end": 2,
+      "text": "Autonomous driving 3D LiDAR perception degrades severely in heavy rain and dense fog due to aerosol backscatter returns that mimic phantom obstacles within 15 meters of the ego vehicle."
+    },
+    {
+      "id": "ldr_c2",
+      "paper_id": "eval_p_lidar",
+      "section": "Experiments",
+      "page_start": 5,
+      "page_end": 6,
+      "text": "By fusing sparse voxel intensity statistics with dual-return pillar features before a ResNet-50 bird's-eye-view backbone, our adverse-weather LiDAR detector achieves 74.8% 3D vehicle IoU in dense fog and rain at 27.5 ms per-frame latency and 0.884 F1-score."
+    },
+    {
+      "id": "ldr_c3",
+      "paper_id": "eval_p_lidar",
+      "section": "Comparison",
+      "page_start": 7,
+      "page_end": 7,
+      "text": "Single-return point-cloud baselines suffer a 19.4-point IoU drop in simulated rainfall at 50 mm/hr, whereas dual-return echo gating suppresses 93% of near-field raindrop backscatter."
+    },
+    {
+      "id": "sci_c1",
+      "paper_id": "eval_p_sciret",
+      "section": "Introduction",
+      "page_start": 1,
+      "page_end": 2,
+      "text": "Academic RAG assistants frequently emit plausible-sounding citations pointing to wrong page ranges or lexically similar paper titles. We formalize deterministic citation resolution and calibrated abstention thresholds."
+    },
+    {
+      "id": "sci_c2",
+      "paper_id": "eval_p_sciret",
+      "section": "Methodology",
+      "page_start": 3,
+      "page_end": 4,
+      "text": "Our scientific retrieval stack combines dense semantic embeddings with sparse lexical matching via RRF (k=60), followed by a cross-encoder reranker calibrated with a relevance threshold tau=-6.0 to reject out-of-corpus queries before generation."
+    },
+    {
+      "id": "sci_c3",
+      "paper_id": "eval_p_sciret",
+      "section": "Experiments",
+      "page_start": 6,
+      "page_end": 7,
+      "text": "Adding calibrated cross-encoder reranking with hard page-range citation parsing boosts verified citation F1-score from 0.742 to 0.938 while adding 24.0 ms reranking latency across 12 RRF candidates."
+    },
+    {
+      "id": "sci_c4",
+      "paper_id": "eval_p_sciret",
+      "section": "Comparison",
+      "page_start": 8,
+      "page_end": 8,
+      "text": "Unlike Legal QA pipelines that fine-tune LoRA cross-encoders specifically for statutory clause boundaries, general scientific citation verification relies on zero-shot cross-encoder logit calibration and strict token disambiguation."
+    },
+    {
+      "id": "leg_c4",
+      "paper_id": "eval_p_legal",
+      "section": "Ablation",
+      "page_start": 9,
+      "page_end": 9,
+      "text": "Removing RRF fusion and querying dense embeddings alone drops statutory section-number exact-match recall by 18.6% because alphanumeric statute identifiers are poorly preserved in compressed dense vectors."
+    }
+  ],
+  "queries": [
+    {
+      "id": "Q_EN_01",
+      "category": "english_single",
+      "language": "en",
+      "query": "What F1-score and inference latency does the hierarchical ResNet-50 encoder achieve for pneumothorax and pleural effusion triage on chest radiographs?",
+      "ground_truth_ids": ["rad_c2"]
+    },
+    {
+      "id": "Q_EN_02",
+      "category": "english_single",
+      "language": "en",
+      "query": "Why does removing RRF fusion and using dense embeddings alone hurt alphanumeric statutory section-number recall in legal QA?",
+      "ground_truth_ids": ["leg_c4"]
+    },
+    {
+      "id": "Q_EN_03",
+      "category": "english_single",
+      "language": "en",
+      "query": "How does mixed-precision INT4 quantization handle LoRA adapter scale factors and sensitivity-ranked residual blocks on microcontrollers?",
+      "ground_truth_ids": ["qnt_c2"]
+    },
+    {
+      "id": "Q_EN_04",
+      "category": "english_single",
+      "language": "en",
+      "query": "What happens to ViT attention entropy and bounding-box IoU under uniform INT4 quantization without sensitivity-guided INT8 fallback?",
+      "ground_truth_ids": ["qnt_c4"]
+    },
+    {
+      "id": "Q_EN_05",
+      "category": "english_single",
+      "language": "en",
+      "query": "How does dual-return echo gating in the adverse-weather LiDAR detector compare against single-return baselines at 50 mm/hr rainfall?",
+      "ground_truth_ids": ["ldr_c3"]
+    },
+    {
+      "id": "Q_EN_06",
+      "category": "english_single",
+      "language": "en",
+      "query": "What relevance calibration threshold tau does the scientific retrieval stack use after RRF (k=60) to reject out-of-corpus queries?",
+      "ground_truth_ids": ["sci_c2"]
+    },
+    {
+      "id": "Q_VI_01",
+      "category": "vietnamese_multilingual",
+      "language": "vi",
+      "query": "Cơ chế trích xuất đặc trưng đa tầng trên ảnh chụp X-quang lồng ngực giúp giảm tỷ lệ bỏ sót tràn khí màng phổi và đạt điểm cân bằng chính xác bao nhiêu?",
+      "ground_truth_ids": ["rad_c2"]
+    },
+    {
+      "id": "Q_VI_02",
+      "category": "vietnamese_multilingual",
+      "language": "vi",
+      "query": "Mô hình dự báo độ ẩm vùng rễ dựa trên dữ liệu bốc thoát hơi nước giúp tiết kiệm bao nhiêu phần trăm lượng nước tưới nhỏ giọt cho vườn cây ăn quả?",
+      "ground_truth_ids": ["irr_c2"]
+    },
+    {
+      "id": "Q_VI_03",
+      "category": "vietnamese_multilingual",
+      "language": "vi",
+      "query": "Thuật toán phân vùng ranh giới đám cháy rừng từ ảnh vệ tinh hồng ngoại nhiệt đạt độ trễ phát hiện và độ chồng lấp vùng cháy bao nhiêu?",
+      "ground_truth_ids": ["wld_c2"]
+    },
+    {
+      "id": "Q_VI_04",
+      "category": "vietnamese_multilingual",
+      "language": "vi",
+      "query": "Quá trình huấn luyện liên kết giữa các bệnh viện bảo vệ quyền riêng tư hồ sơ bệnh án điện tử với ngân sách nhiễu vi phân và sai số thời gian sống ra sao?",
+      "ground_truth_ids": ["fed_c3"]
+    },
+    {
+      "id": "Q_VI_05",
+      "category": "vietnamese_multilingual",
+      "language": "vi",
+      "query": "Hệ thống nhận diện vật thể ba chiều trong điều kiện sương mù và mưa lớn xử lý dữ liệu quét tia la-de với độ trễ khung hình và độ chính xác bao nhiêu?",
+      "ground_truth_ids": ["ldr_c2"]
+    },
+    {
+      "id": "Q_MD_01",
+      "category": "multi_doc",
+      "language": "en",
+      "query": "Compare the ResNet-50 inference latency and F1-score in clinical chest radiograph triage versus INT4 quantized ResNet-50 on the STM32H7 microcontroller.",
+      "ground_truth_ids": ["rad_c2", "qnt_c3"]
+    },
+    {
+      "id": "Q_MD_02",
+      "category": "multi_doc",
+      "language": "en",
+      "query": "How do the legal QA pipeline and the scientific citation verification stack differ in their use of RRF (k=60) and LoRA vs zero-shot cross-encoder reranking?",
+      "ground_truth_ids": ["leg_c2", "sci_c2"]
+    },
+    {
+      "id": "Q_MD_03",
+      "category": "multi_doc",
+      "language": "en",
+      "query": "Compare how LoRA adapters are applied in federated EHR survival modeling across hospitals versus contract-clause citation entailment in legal RAG.",
+      "ground_truth_ids": ["fed_c2", "leg_c3"]
+    },
+    {
+      "id": "Q_MD_04",
+      "category": "multi_doc",
+      "language": "en",
+      "query": "Contrast the IoU and inference latency of ResNet-50 backbones in geostationary wildfire perimeter segmentation versus adverse-weather 3D LiDAR detection.",
+      "ground_truth_ids": ["wld_c2", "ldr_c2"]
+    },
+    {
+      "id": "Q_MD_05",
+      "category": "multi_doc",
+      "language": "en",
+      "query": "Compare the ViT latency trade-offs in chest X-ray anomaly triage versus CubeSat thermal-infrared wildfire segmentation.",
+      "ground_truth_ids": ["rad_c3", "wld_c3"]
+    },
+    {
+      "id": "Q_UN_01",
+      "category": "unanswerable",
+      "language": "en",
+      "query": "What physical qubit error threshold is required for fault-tolerant surface-code quantum error correction in superconducting processors?",
+      "ground_truth_ids": []
+    },
+    {
+      "id": "Q_UN_02",
+      "category": "unanswerable",
+      "language": "en",
+      "query": "What off-target indels rate was measured for CRISPR-Cas9 cytosine base editors in Danio rerio zebrafish embryos?",
+      "ground_truth_ids": []
+    },
+    {
+      "id": "Q_UN_03",
+      "category": "unanswerable",
+      "language": "en",
+      "query": "How does the New Keynesian Phillips curve slope affect central bank inflation targeting during sovereign bond yield curve inversions?",
+      "ground_truth_ids": []
+    },
+    {
+      "id": "Q_UN_04",
+      "category": "unanswerable",
+      "language": "en",
+      "query": "Which unsupervised clustering algorithm separates humpback whale seasonal song phrases across North Pacific hydrophone arrays?",
+      "ground_truth_ids": []
+    }
+  ]
+}

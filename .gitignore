@@ -11,6 +11,8 @@ ENV/
 
 # Environment Variables
 .env
+.env.*
+!.env.example
 *.env.local
 
 # Data & Uploads
@@ -35,6 +37,12 @@ data/qdrant_local/
 backend/data/
 data/.dev_jwt_secret
 data/sample_cache/
+data/fastembed_cache/
+data/hf_cache/
 data/research.db
 data/research.db-wal
 data/research.db-shm
+
+# Local Graphify & Model Cache
+graphify-out/
+data/model_cache/

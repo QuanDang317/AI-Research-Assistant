@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.config import settings
+from app.core.rate_limit import enforce_api_rate_limit
 from app.db.session import get_db
 from app.models.chunk import Chunk
 from app.models.paper import Paper
@@ -185,6 +186,7 @@ def compare_papers(
     request: CompareRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    _: None = Depends(enforce_api_rate_limit),
 ):
     """
     Compare multiple scientific papers across Method, Dataset, Metrics, and Results.

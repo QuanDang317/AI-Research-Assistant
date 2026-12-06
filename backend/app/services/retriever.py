@@ -1,19 +1,17 @@
+from __future__ import annotations
+
 import logging
-from typing import List, Dict, Any, Optional
 from collections import defaultdict
-from qdrant_client import QdrantClient
-from qdrant_client.models import (
-    Filter,
-    FieldCondition,
-    MatchValue,
-    MatchAny,
-    Range,
-    SparseVector
-)
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
+
 from app.config import settings
 from app.db.qdrant import get_qdrant_client, wait_for_rehydration
 from app.services.embedder import Embedder
 from app.services.reranker import Reranker
+
+if TYPE_CHECKING:
+    from qdrant_client import QdrantClient
+    from qdrant_client.models import Filter
 
 logger = logging.getLogger(__name__)
 
@@ -36,11 +34,41 @@ class HybridRetriever:
         rrf_k: int = 60,
         collection_name: Optional[str] = None,
     ):
-        self.client = client or get_qdrant_client()
-        self.embedder = embedder or Embedder()
-        self.reranker = reranker or Reranker()
+        self._client = client
+        self._embedder = embedder
+        self._reranker = reranker
         self.rrf_k = rrf_k
         self.collection_name = collection_name or settings.QDRANT_COLLECTION_NAME
+
+    @property
+    def client(self) -> QdrantClient:
+        if self._client is None:
+            self._client = get_qdrant_client()
+        return self._client
+
+    @client.setter
+    def client(self, value: Optional[QdrantClient]) -> None:
+        self._client = value
+
+    @property
+    def embedder(self) -> Embedder:
+        if self._embedder is None:
+            self._embedder = Embedder()
+        return self._embedder
+
+    @embedder.setter
+    def embedder(self, value: Optional[Embedder]) -> None:
+        self._embedder = value
+
+    @property
+    def reranker(self) -> Reranker:
+        if self._reranker is None:
+            self._reranker = Reranker()
+        return self._reranker
+
+    @reranker.setter
+    def reranker(self, value: Optional[Reranker]) -> None:
+        self._reranker = value
 
     def build_filter(self, filter_params: Optional[Dict[str, Any]]) -> Optional[Filter]:
         """
@@ -49,6 +77,14 @@ class HybridRetriever:
         """
         if not filter_params:
             return None
+
+        from qdrant_client.models import (
+            FieldCondition,
+            Filter,
+            MatchAny,
+            MatchValue,
+            Range,
+        )
 
         conditions = []
 
@@ -124,7 +160,8 @@ class HybridRetriever:
         filters: Optional[Dict[str, Any]] = None,
         limit: int = 5,
         candidates_k: int = 20,
-        apply_rerank: bool = True
+        apply_rerank: bool = True,
+        min_relevance_score: Optional[float] = None,
     ) -> List[Dict[str, Any]]:
         """
         Executes full Hybrid Retrieval Pipeline:
@@ -167,6 +204,8 @@ class HybridRetriever:
         # 3. Sparse Search
         if sparse_data.get("indices") and sparse_data.get("values"):
             try:
+                from qdrant_client.models import SparseVector
+
                 res = self.client.query_points(
                     collection_name=collection_name,
                     query=SparseVector(
@@ -223,6 +262,21 @@ class HybridRetriever:
         # 5. Cross-Encoder Rerank
         if apply_rerank and candidates:
             top_candidates = candidates[:candidates_k]
-            return self.reranker.rerank(query=query, candidates=top_candidates, top_k=limit)
+            reranked = self.reranker.rerank(query=query, candidates=top_candidates, top_k=limit)
+            threshold = (
+                settings.RERANK_MIN_RELEVANCE_SCORE
+                if min_relevance_score is None
+                else min_relevance_score
+            )
+            if threshold is not None:
+                reranked = [
+                    item
+                    for item in reranked
+                    if not (
+                        item.get("rerank_applied")
+                        and float(item.get("rerank_score", 0.0)) < threshold
+                    )
+                ]
+            return reranked
 
         return candidates[:limit]
