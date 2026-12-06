@@ -12,6 +12,7 @@ ENV PATH="/opt/venv/bin:$PATH"
 
 COPY backend/requirements.txt /tmp/requirements.txt
 RUN pip install --upgrade pip \
+    && pip install --index-url https://download.pytorch.org/whl/cpu torch \
     && pip install -r /tmp/requirements.txt
 
 

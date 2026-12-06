@@ -21,8 +21,7 @@ services:
     image: qdrant/qdrant:v1.13.4
     container_name: research_qdrant
     restart: unless-stopped
-    environment:
-      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:-}
+    # Note: do not pass empty QDRANT__SERVICE__API_KEY=""; Qdrant v1.13+ treats "" as auth-enabled (401).
     ports:
       - "127.0.0.1:6333:6333"
       - "127.0.0.1:6334:6334"
